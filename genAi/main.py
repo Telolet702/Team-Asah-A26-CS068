@@ -90,7 +90,7 @@ def call_gemini_rest(
     max_tokens: int = 300,
     json_mode: bool = False
 ) -> str:
-    """Memanggil Gemini REST API dengan urutan model tercepat dan fallback otomatis."""
+    """Memanggil Gemini REST API dengan payload standar dan fallback model otomatis."""
     if not API_KEY:
         raise ValueError("GEMINI_API_KEY belum diisi di file .env")
 
@@ -99,7 +99,6 @@ def call_gemini_rest(
         "generationConfig": {
             "temperature": temperature,
             "maxOutputTokens": max_tokens,
-            "thinkingConfig": {"thinkingBudget": 0}
         }
     }
     if system_instruction:
@@ -110,22 +109,24 @@ def call_gemini_rest(
     models_to_try = [
         "gemini-2.5-flash-lite",
         "gemini-2.5-flash",
-        "gemini-3.5-flash-lite",
-        "gemini-3.8-flash",
+        "gemini-flash-lite-latest",
+        "gemini-flash-latest",
     ]
     last_err = ""
 
     for model_name in models_to_try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={API_KEY}"
         try:
-            resp = requests.post(url, json=payload, timeout=12)
+            resp = requests.post(url, json=payload, timeout=25)
             if resp.status_code == 200:
                 data = resp.json()
-                print(f"[GEMINI OK]: Dijawab oleh {model_name}")
+                print(f"[GEMINI OK]: Berhasil dijawab oleh {model_name}")
                 return data["candidates"][0]["content"]["parts"][0]["text"].strip()
-            last_err = f"[{model_name}] {resp.status_code} - {resp.text}"
+            last_err = f"[{model_name}] HTTP {resp.status_code}: {resp.text[:200]}"
+            print(f"[GEMINI WARN]: {last_err}")
         except requests.exceptions.RequestException as req_err:
-            last_err = f"[{model_name}] Timeout/Koneksi: {req_err}"
+            last_err = f"[{model_name}] Koneksi/Timeout: {req_err}"
+            print(f"[GEMINI WARN]: {last_err}")
             continue
 
     raise RuntimeError(last_err)
@@ -236,5 +237,5 @@ def chat_assistant(req: ChatRequest):
         print(f"[GEMINI FALLBACK]: {e}")
         return {
             "status": "fallback",
-            "reply": "Maaf, layanan asisten AI sedang sibuk karena lonjakan trafik sementara. Silakan kirim ulang pertanyaan Anda beberapa saat lagi."
+            "reply": f"Maaf, asisten AI belum dapat merespons. Penyebab: {e}"
         }
