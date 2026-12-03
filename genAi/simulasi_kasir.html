@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Kasir POS & AI — Mie Ayam Paddock Blatuk</title>
+  <style>
+    :root {
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --primary-light: #fef3c7;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #92400e, #d97706);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fbbf24;
+    }
+
+    .dot.online {
+      background: #4ade80;
+      box-shadow: 0 0 6px #4ade80;
+    }
+
+    .dot.offline {
+      background: #f87171;
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-header:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Main Grid */
+    .container {
+      max-width: 1280px;
+      margin: 20px auto;
+      padding: 0 16px 80px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      padding: 18px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Filter & Search */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+      max-height: 620px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .menu-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s, border-color 0.15s;
+      background: #fff;
+    }
+
+    .menu-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .menu-cat {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 2px 7px;
+      border-radius: 4px;
+      align-self: flex-start;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .menu-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .menu-price {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .btn-add {
+      width: 100%;
+      padding: 7px;
+      border: none;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-add:hover {
+      background: var(--primary-dark);
+    }
+
+    /* Cart */
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
+    .cart-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 24px 10px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: #f9fafb;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .cart-item-info {
+      flex: 1;
+    }
+
+    .cart-item-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .cart-item-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* AI Recommendation Box */
+    .ai-rec-box {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .ai-rec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .ai-rec-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #92400e;
+    }
+
+    .ai-rec-tag {
+      font-size: 10px;
+      background: #fde68a;
+      color: #78350f;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .ai-rec-pitch {
+      font-size: 12.5px;
+      color: #374151;
+      margin-bottom: 8px;
+    }
+
+    .ai-rec-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-rec-item {
+      background: #fff;
+      border: 1px solid #d97706;
+      color: #b45309;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-rec-item:hover {
+      background: #d97706;
+      color: #fff;
+    }
+
+    /* Checkout */
+    .checkout-box {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .summary-row.total {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .cash-input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cash-input-group input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .quick-cash {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .quick-cash button {
+      padding: 4px 8px;
+      font-size: 11.5px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      cursor: pointer;
+    }
+
+    .btn-pay {
+      width: 100%;
+      padding: 11px;
+      background: var(--success);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-pay:hover {
+      background: #15803d;
+    }
+
+    /* Transaction History */
+    .history-panel {
+      margin-top: 16px;
+    }
+
+    .trx-list {
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+
+    .trx-item {
+      padding: 8px 10px;
+      background: #f9fafb;
+      border-radius: 6px;
+      border-left: 3px solid var(--primary);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Floating AI Chatbot */
+    #paddock-ai-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    #paddock-ai-box {
+      display: none;
+      position: fixed;
+      bottom: 76px;
+      right: 20px;
+      z-index: 9999;
+      width: 360px;
+      max-width: 92vw;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    #paddock-ai-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 15px;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #paddock-ai-messages {
+      height: 270px;
+      overflow-y: auto;
+      padding: 12px;
+      background: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .paddock-msg {
+      padding: 8px 12px;
+      border-radius: 10px;
+      max-width: 85%;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+
+    .paddock-user {
+      background: var(--primary-light);
+      color: #78350f;
+      align-self: flex-end;
+    }
+
+    .paddock-bot {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+    }
+
+    #paddock-ai-quick {
+      padding: 7px 10px;
+      background: #fffbeb;
+      border-top: 1px solid #fde68a;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    #paddock-ai-quick button {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #f59e0b;
+      background: #fff;
+      color: #b45309;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #paddock-ai-form {
+      display: flex;
+      border-top: 1px solid var(--border);
+    }
+
+    #paddock-ai-input {
+      flex: 1;
+      border: none;
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    #paddock-ai-send {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>🍜 Mie Ayam Paddock Blatuk — Sandbox Kasir POS</h1>
+      <p>Simulasi integrasi Keranjang Belanja, Rekomendasi Bundling AI, & Chatbot Rekap Penjualan</p>
+    </div>
+    <div class="header-status">
+      <div class="badge" id="api-status-badge">
+        <span class="dot" id="api-dot"></span>
+        <span id="api-status-text">Mengecek FastAPI...</span>
+      </div>
+      <div class="badge" id="header-omzet">Omzet: Rp0 (0 Trx)</div>
+      <button class="btn-header" onclick="cekKesehatanAPI()">🔄 Cek API</button>
+      <button class="btn-header" onclick="isiDataSample()">📥 Isi Sample Trx</button>
+      <button class="btn-header" onclick="resetTransaksi()">🗑️ Reset</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KIRI: KATALOG MENU RESMI (24 ITEM) -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>Daftar Menu Resmi (24 Item)</span>
+        <span style="font-size:12px; color:var(--muted); font-weight:normal;">Klik menu untuk menambah ke pesanan</span>
+      </div>
+
+      <div class="controls">
+        <div class="tabs" id="category-tabs">
+          <button class="tab-btn active" onclick="pilihKategori('Semua', this)">Semua</button>
+          <button class="tab-btn" onclick="pilihKategori('Makanan', this)">Makanan</button>
+          <button class="tab-btn" onclick="pilihKategori('Minuman', this)">Minuman</button>
+          <button class="tab-btn" onclick="pilihKategori('Tambahan', this)">Tambahan</button>
+        </div>
+        <input type="text" class="search-input" id="search-menu" placeholder="Cari menu..." oninput="renderMenu()" />
+      </div>
+
+      <div class="menu-grid" id="menu-grid"></div>
+    </section>
+
+    <!-- KANAN: KERANJANG, REKOMENDASI AI, PEMBAYARAN & RIWAYAT -->
+    <div>
+      <section class="panel">
+        <div class="panel-title">
+          <span>🛒 Keranjang Pesanan</span>
+          <button onclick="kosongkanKeranjang()" style="font-size:12px; color:var(--danger); background:none; border:none; cursor:pointer;">Kosongkan</button>
+        </div>
+
+        <div class="cart-list" id="cart-list">
+          <div class="cart-empty">Belum ada pesanan. Pilih menu di sebelah kiri.</div>
+        </div>
+
+        <!-- KOTAK REKOMENDASI OTOMATIS DARI FASTAPI (/api/v1/ai/recommend) -->
+        <div class="ai-rec-box" id="area-rekomendasi-ai">
+          <div class="ai-rec-header">
+            <span class="ai-rec-title" id="judul-paket-ai">✨ Memuat rekomendasi...</span>
+            <span class="ai-rec-tag">AI Upsell</span>
+          </div>
+          <p class="ai-rec-pitch" id="kalimat-promo-ai"></p>
+          <div class="ai-rec-actions" id="tombol-menu-ai"></div>
+        </div>
+
+        <div class="checkout-box">
+          <div class="summary-row total">
+            <span>Total Tagihan</span>
+            <span id="total-tagihan">Rp0</span>
+          </div>
+
+          <div class="cash-input-group">
+            <input type="number" id="input-tunai" placeholder="Masukkan uang tunai (Rp)" oninput="hitungKembalian()" />
+          </div>
+
+          <div class="quick-cash">
+            <button type="button" onclick="setUangPas()">Uang Pas</button>
+            <button type="button" onclick="setTunai(20000)">Rp20.000</button>
+            <button type="button" onclick="setTunai(50000)">Rp50.000</button>
+            <button type="button" onclick="setTunai(100000)">Rp100.000</button>
+          </div>
+
+          <div class="summary-row">
+            <span>Kembalian</span>
+            <strong id="teks-kembalian">Rp0</strong>
+          </div>
+
+          <button class="btn-pay" onclick="prosesBayar()">✅ Bayar & Simpan Transaksi</button>
+        </div>
+      </section>
+
+      <section class="panel history-panel">
+        <div class="panel-title">
+          <span>🧾 Riwayat Transaksi Hari Ini (Live ke Chatbot)</span>
+        </div>
+        <div class="trx-list" id="trx-list">
+          <div style="color:var(--muted); text-align:center; padding:12px;">Belum ada transaksi tercatat.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- WIDGET CHATBOT ASISTEN REKAP (/api/v1/ai/chat) -->
+  <button id="paddock-ai-btn" onclick="togglePaddockChat()">💬 Asisten AI Rekap</button>
+
+  <div id="paddock-ai-box">
+    <div id="paddock-ai-header">
+      <span>Asisten Mie Ayam Paddock</span>
+      <span style="cursor:pointer;" onclick="togglePaddockChat()">✕</span>
+    </div>
+    <div id="paddock-ai-messages">
+      <div class="paddock-msg paddock-bot">Halo! Saya terhubung langsung dengan data transaksi kasir hari ini. Silakan tanyakan omzet, menu terlaris, atau daftar harga.</div>
+    </div>
+    <div id="paddock-ai-quick">
+      <button type="button" onclick="kirimCepat('Berapa total omzet dan jumlah transaksi hari ini?')">📊 Cek Omzet</button>
+      <button type="button" onclick="kirimCepat('Menu apa yang paling laris hari ini?')">🏆 Menu Terlaris</button>
+      <button type="button" onclick="kirimCepat('Harga Mie Ayam Bakso Tetelan berapa?')">🍜 Cek Harga</button>
+    </div>
+    <form id="paddock-ai-form" onsubmit="kirimPesanAI(event)">
+      <input id="paddock-ai-input" type="text" placeholder="Ketik pertanyaan..." required />
+      <button id="paddock-ai-send" type="submit">Kirim</button>
+    </form>
+  </div>
+
+  <script>
+    const AI_BASE_URL = "http://127.0.0.1:8000";
+    const STORAGE_KEY = "paddock_pos_transactions_v1";
+
+    // Katalog Resmi 24 Item Mie Ayam Paddock Blatuk
+    const MENU_KATALOG = [
+      { nama: "Mie Ayam", kategori: "Makanan", harga: 18000 },
+      { nama: "Mie Ayam Bakso", kategori: "Makanan", harga: 25000 },
+      { nama: "Mie Ayam Tetelan", kategori: "Makanan", harga: 25000 },
+      { nama: "Mie Ayam Bakso Tetelan", kategori: "Makanan", harga: 28000 },
+      { nama: "Bakso Komplit", kategori: "Makanan", harga: 28000 },
+      { nama: "Bakso Urat", kategori: "Makanan", harga: 28000 },
+      { nama: "Bakso Halus", kategori: "Makanan", harga: 28000 },
+
+      { nama: "Air Mineral", kategori: "Minuman", harga: 5000 },
+      { nama: "Air Es / Es Batu", kategori: "Minuman", harga: 2000 },
+      { nama: "Es Teh", kategori: "Minuman", harga: 5000 },
+      { nama: "Teh Panas", kategori: "Minuman", harga: 5000 },
+      { nama: "Es Jeruk", kategori: "Minuman", harga: 7000 },
+      { nama: "Jeruk Panas", kategori: "Minuman", harga: 7000 },
+      { nama: "Es Jeruk Nipis", kategori: "Minuman", harga: 7000 },
+      { nama: "Jeruk Nipis Panas", kategori: "Minuman", harga: 7000 },
+
+      { nama: "Kerupuk Gantung", kategori: "Tambahan", harga: 2000 },
+      { nama: "Kerupuk Meja", kategori: "Tambahan", harga: 5000 },
+      { nama: "Telur", kategori: "Tambahan", harga: 5000 },
+      { nama: "Lontong", kategori: "Tambahan", harga: 4000 },
+      { nama: "Tambah Ayam", kategori: "Tambahan", harga: 5000 },
+      { nama: "Tambah Tetelan", kategori: "Tambahan", harga: 5000 },
+      { nama: "Keripik Pangsit Isi 5", kategori: "Tambahan", harga: 5000 },
+      { nama: "Ceker", kategori: "Tambahan", harga: 5000 },
+      { nama: "Kacang", kategori: "Tambahan", harga: 5000 }
+    ];
+
+    let kategoriAktif = "Semua";
+    let keranjang = []; // [{ nama, harga, qty }]
+    let transaksiList = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    function formatRp(angka) {
+      return "Rp" + Number(angka || 0).toLocaleString("id-ID");
+    }
+
+    // 1. Cek Koneksi FastAPI (/health)
+    async function cekKesehatanAPI() {
+      const dot = document.getElementById("api-dot");
+      const text = document.getElementById("api-status-text");
+      dot.className = "dot";
+      text.innerText = "Mengecek FastAPI...";
+
+      try {
+        const res = await fetch(`${AI_BASE_URL}/health`);
+        const data = await res.json();
+        if (data.status === "ok") {
+          dot.className = "dot online";
+          text.innerText = `FastAPI Aktif (Model: ${data.model_loaded ? "OK" : "Fallback"})`;
+        } else {
+          throw new Error("Status tidak ok");
+        }
+      } catch (err) {
+        dot.className = "dot offline";
+        text.innerText = "FastAPI Offline (Port 8000)";
+      }
+    }
+
+    // 2. Render Katalog Menu
+    function pilihKategori(kat, el) {
+      kategoriAktif = kat;
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+      el.classList.add("active");
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const keyword = document.getElementById("search-menu").value.toLowerCase();
+      const grid = document.getElementById("menu-grid");
+
+      const filtered = MENU_KATALOG.filter(item => {
+        const cocokKat = kategoriAktif === "Semua" || item.kategori === kategoriAktif;
+        const cocokNama = item.nama.toLowerCase().includes(keyword);
+        return cocokKat && cocokNama;
+      });
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="menu-card">
+          <div>
+            <span class="menu-cat">${item.kategori}</span>
+            <div class="menu-name">${item.nama}</div>
+            <div class="menu-price">${formatRp(item.harga)}</div>
+          </div>
+          <button class="btn-add" onclick="tambahKeKeranjang('${item.nama}')">+ Tambah</button>
+        </div>
+      `).join("");
+    }
+
+    // 3. Manajemen Keranjang & Pemanggilan Otomatis Rekomendasi AI
+    function tambahKeKeranjang(namaMenu) {
+      const menuObj = MENU_KATALOG.find(m => m.nama === namaMenu);
+      if (!menuObj) return;
+
+      const existing = keranjang.find(c => c.nama === namaMenu);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        keranjang.push({ nama: menuObj.nama, harga: menuObj.harga, qty: 1 });
+      }
+
+      renderKeranjang();
+      cekRekomendasiAI();
+    }
+
+    function ubahQty(namaMenu, delta) {
+      const idx = keranjang.findIndex(c => c.nama === namaMenu);
+      if (idx === -1) return;
+
+      keranjang[idx].qty += delta;
+      if (keranjang[idx].qty <= 0) {
+        keranjang.splice(idx, 1);
+      }
+
+      renderKeranjang();
+      cekRekomendasiAI();
+    }
+
+    function kosongkanKeranjang() {
+      keranjang = [];
+      document.getElementById("input-tunai").value = "";
+      renderKeranjang();
+      cekRekomendasiAI();
+    }
+
+    function getTotalKeranjang() {
+      return keranjang.reduce((sum, item) => sum + (item.harga * item.qty), 0);
+    }
+
+    function renderKeranjang() {
+      const container = document.getElementById("cart-list");
+      const totalEl = document.getElementById("total-tagihan");
+
+      if (keranjang.length === 0) {
+        container.innerHTML = `<div class="cart-empty">Belum ada pesanan. Pilih menu di sebelah kiri.</div>`;
+        totalEl.innerText = "Rp0";
+        hitungKembalian();
+        return;
+      }
+
+      container.innerHTML = keranjang.map(item => `
+        <div class="cart-item">
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.nama}</div>
+            <div class="cart-item-sub">${formatRp(item.harga)} x ${item.qty} = <strong>${formatRp(item.harga * item.qty)}</strong></div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="ubahQty('${item.nama}', -1)">-</button>
+            <span>${item.qty}</span>
+            <button class="qty-btn" onclick="ubahQty('${item.nama}', 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+
+      totalEl.innerText = formatRp(getTotalKeranjang());
+      hitungKembalian();
+    }
+
+    // Endpoint POST /api/v1/ai/recommend
+    async function cekRekomendasiAI() {
+      const box = document.getElementById("area-rekomendasi-ai");
+      const daftarNamaMenu = keranjang.map(item => item.nama);
+
+      if (daftarNamaMenu.length === 0) {
+        box.style.display = "none";
+        return;
+      }
+
+      box.style.display = "block";
+      document.getElementById("judul-paket-ai").innerText = "⏳ Mencari rekomendasi bundling...";
+      document.getElementById("kalimat-promo-ai").innerText = "";
+      document.getElementById("tombol-menu-ai").innerHTML = "";
+
+      try {
+        const res = await fetch(`${AI_BASE_URL}/api/v1/ai/recommend`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items: daftarNamaMenu, top_k: 3 })
+        });
+        const data = await res.json();
+
+        if (data.recommendations && data.recommendations.length > 0) {
+          document.getElementById("judul-paket-ai").innerText = `✨ ${data.bundle_name || "Paket Rekomendasi"}`;
+          document.getElementById("kalimat-promo-ai").innerText = data.pitch || "";
+
+          const wadahTombol = document.getElementById("tombol-menu-ai");
+          wadahTombol.innerHTML = data.recommendations.map(rec => `
+            <button type="button" class="btn-rec-item" onclick="tambahKeKeranjang('${rec.menu}')">
+              + ${rec.menu} (${Math.round((rec.skor || 0) * 100)}%)
+            </button>
+          `).join("");
+        } else {
+          box.style.display = "none";
+        }
+      } catch (err) {
+        document.getElementById("judul-paket-ai").innerText = "⚠️ Rekomendasi AI tidak tersedia";
+        document.getElementById("kalimat-promo-ai").innerText = "Pastikan server FastAPI aktif di http://127.0.0.1:8000.";
+      }
+    }
+
+    // 4. Pembayaran & Simpan Transaksi ke localStorage
+    function setTunai(nominal) {
+      document.getElementById("input-tunai").value = nominal;
+      hitungKembalian();
+    }
+
+    function setUangPas() {
+      setTunai(getTotalKeranjang());
+    }
+
+    function hitungKembalian() {
+      const total = getTotalKeranjang();
+      const tunai = Number(document.getElementById("input-tunai").value || 0);
+      const kembalianEl = document.getElementById("teks-kembalian");
+
+      if (tunai === 0 || total === 0) {
+        kembalianEl.innerText = "Rp0";
+        kembalianEl.style.color = "var(--text)";
+        return;
+      }
+
+      const selisih = tunai - total;
+      if (selisih < 0) {
+        kembalianEl.innerText = `Kurang ${formatRp(Math.abs(selisih))}`;
+        kembalianEl.style.color = "var(--danger)";
+      } else {
+        kembalianEl.innerText = formatRp(selisih);
+        kembalianEl.style.color = "var(--success)";
+      }
+    }
+
+    function prosesBayar() {
+      const total = getTotalKeranjang();
+      if (total === 0) {
+        alert("Keranjang masih kosong!");
+        return;
+      }
+
+      const tunai = Number(document.getElementById("input-tunai").value || 0);
+      if (tunai < total) {
+        alert("Uang tunai kurang dari total tagihan!");
+        return;
+      }
+
+      const waktu = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      const transaksiBaru = {
+        id: "TRX-" + String(transaksiList.length + 1).padStart(3, "0"),
+        waktu: waktu,
+        items: keranjang.map(i => ({ nama: i.nama, qty: i.qty, subtotal: i.harga * i.qty })),
+        total: total
+      };
+
+      transaksiList.push(transaksiBaru);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(transaksiList));
+
+      alert(`Transaksi ${transaksiBaru.id} berhasil!
+Total: ${formatRp(total)}
+Kembalian: ${formatRp(tunai - total)}`);
+      kosongkanKeranjang();
+      renderRiwayat();
+    }
+
+    function renderRiwayat() {
+      const listEl = document.getElementById("trx-list");
+      const headerOmzet = document.getElementById("header-omzet");
+
+      const totalOmzet = transaksiList.reduce((sum, t) => sum + t.total, 0);
+      headerOmzet.innerText = `Omzet: ${formatRp(totalOmzet)} (${transaksiList.length} Trx)`;
+
+      if (transaksiList.length === 0) {
+        listEl.innerHTML = `<div style="color:var(--muted); text-align:center; padding:12px;">Belum ada transaksi tercatat.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = [...transaksiList].reverse().map(trx => {
+        const ringkasanItem = trx.items.map(i => `${i.nama} (${i.qty})`).join(", ");
+        return `
+          <div class="trx-item">
+            <div>
+              <strong>${trx.id}</strong> • <span style="color:var(--muted);">${trx.waktu}</span><br/>
+              <span>${ringkasanItem}</span>
+            </div>
+            <strong style="white-space:nowrap;">${formatRp(trx.total)}</strong>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function isiDataSample() {
+      const contoh = [
+        { id: "TRX-001", waktu: "09:15", items: [{ nama: "Mie Ayam Bakso", qty: 2, subtotal: 50000 }, { nama: "Es Teh", qty: 2, subtotal: 10000 }], total: 60000 },
+        { id: "TRX-002", waktu: "09:40", items: [{ nama: "Mie Ayam Bakso Tetelan", qty: 1, subtotal: 28000 }, { nama: "Keripik Pangsit Isi 5", qty: 1, subtotal: 5000 }, { nama: "Es Jeruk", qty: 1, subtotal: 7000 }], total: 40000 },
+        { id: "TRX-003", waktu: "10:05", items: [{ nama: "Mie Ayam Bakso", qty: 3, subtotal: 75000 }, { nama: "Ceker", qty: 2, subtotal: 10000 }], total: 85000 }
+      ];
+      transaksiList = contoh;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(transaksiList));
+      renderRiwayat();
+    }
+
+    function resetTransaksi() {
+      if (!confirm("Hapus semua riwayat transaksi simulasi?")) return;
+      transaksiList = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderRiwayat();
+    }
+
+    // 5. Bangun Ringkasan Penjualan Real-Time untuk Chatbot Gemini
+    function bangunRingkasanPenjualan() {
+      if (transaksiList.length === 0) return null;
+
+      const totalOmzet = transaksiList.reduce((sum, t) => sum + t.total, 0);
+      const hitungMenu = {};
+
+      transaksiList.forEach(trx => {
+        trx.items.forEach(item => {
+          hitungMenu[item.nama] = (hitungMenu[item.nama] || 0) + item.qty;
+        });
+      });
+
+      const urutMenu = Object.entries(hitungMenu).sort((a, b) => b[1] - a[1]);
+      const terlaris = urutMenu.length > 0 ? `${urutMenu[0][0]} (${urutMenu[0][1]} porsi)` : "-";
+
+      return {
+        total_transaksi: transaksiList.length,
+        total_omzet_rp: totalOmzet,
+        menu_terlaris: terlaris,
+        rincian_terjual_per_menu: hitungMenu,
+        transaksi_terakhir: transaksiList.slice(-5)
+      };
+    }
+
+    // 6. Chatbot Widget (/api/v1/ai/chat)
+    function togglePaddockChat() {
+      const box = document.getElementById("paddock-ai-box");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+
+    function tambahBubble(teks, pengirim) {
+      const container = document.getElementById("paddock-ai-messages");
+      const div = document.createElement("div");
+      div.className = `paddock-msg ${pengirim === "user" ? "paddock-user" : "paddock-bot"}`;
+      div.innerText = teks;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+      return div;
+    }
+
+    function kirimCepat(teks) {
+      document.getElementById("paddock-ai-input").value = teks;
+      document.getElementById("paddock-ai-form").dispatchEvent(new Event("submit"));
+    }
+
+    async function kirimPesanAI(e) {
+      e.preventDefault();
+      const input = document.getElementById("paddock-ai-input");
+      const pesan = input.value.trim();
+      if (!pesan) return;
+
+      tambahBubble(pesan, "user");
+      input.value = "";
+      const loadingBubble = tambahBubble("Sedang memeriksa data kasir...", "bot");
+
+      try {
+        const res = await fetch(`${AI_BASE_URL}/api/v1/ai/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: pesan,
+            sales_summary: bangunRingkasanPenjualan()
+          })
+        });
+        const data = await res.json();
+        loadingBubble.innerText = data.reply || "Tidak ada balasan dari server.";
+      } catch (err) {
+        loadingBubble.innerText = "Gagal terhubung ke port 8000. Pastikan server FastAPI aktif.";
+      }
+    }
+
+    // Inisialisasi awal saat halaman dibuka
+    renderMenu();
+    renderRiwayat();
+    cekKesehatanAPI();
+  </script>
+</body>
+</html>
