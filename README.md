@@ -52,7 +52,7 @@ Pastikan perangkat Anda sudah terinstal:
 
 * **Git** & **GitHub Desktop**
 
-* **Node.js** (v18+ disarankan)
+* **Node.js** (v22+)
 
 * **Python** (v3.10+)
 
@@ -78,7 +78,7 @@ Contoh isi variabel di dalam `.env`:
 ```
 GEMINI_API_KEY=masukkan_api_key_gemini_anda
 DATABASE_URL=sqlite:///kasir_paddock.db
-PORT=5000
+PORT=3000
 
 ```
 
@@ -93,9 +93,8 @@ Karena kode produksi Gemini API (asisten rekap pesanan & rekomendasi *bundling*)
 
   ```
   cd backEnd
-  # Perintah instalasi & jalankan server menyusul setelah framework disepakati
-  # Contoh Node.js : npm install && npm run dev
-  # Contoh Python  : pip install -r requirements.txt && uvicorn main:app --reload
+  npm install
+  npm run dev
   
   ```
 
@@ -103,9 +102,9 @@ Karena kode produksi Gemini API (asisten rekap pesanan & rekomendasi *bundling*)
   Menjalankan server tampilan web untuk halaman pemesanan kasir, antrean transaksi, dan *dashboard* penjualan.
 
   ```
-  cd frontEnd
-  # Perintah instalasi & jalankan server menyusul setelah framework disepakati
-  # Contoh: npm install && npm run dev
+  cd frontEnd/kasir
+  npm install
+  npm run dev
   
   ```
 

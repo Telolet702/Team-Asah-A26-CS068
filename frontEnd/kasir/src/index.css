@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { @apply bg-cream text-ink font-sans; }
+
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-white p-4; }
+  .chip { @apply inline-flex shrink-0 items-center rounded-lg px-2.5 py-1 text-xs font-semibold; }
+  .btn { @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:opacity-50; }
+  .btn-primary { @apply btn bg-maroon-light text-white; }
+  .btn-soft { @apply btn bg-blush text-maroon-light; }
+  .btn-outline { @apply flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-maroon-light/50 bg-white px-4 text-sm font-semibold text-maroon-light disabled:opacity-50; }
+  .field { @apply min-h-11 min-w-0 rounded-xl border border-edge bg-white px-3 text-sm placeholder:text-muted; }
+}
