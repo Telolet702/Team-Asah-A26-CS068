@@ -13,6 +13,18 @@ npm run dev
 
 Server berjalan di `http://localhost:3000/api/v1`. Tabel dan 24 menu dibuat otomatis saat server pertama kali dijalankan.
 
+## Akun kasir
+
+Halaman kasir memerlukan login, customer tidak. Belum ada akun bawaan, jadi buat dulu:
+
+```
+npm run kasir
+```
+
+Isi username, nama, dan password. Jalankan lagi dengan username yang sama untuk mengganti password. Akun tersimpan di database yang ditunjuk `DATABASE_URL`, sehingga setiap anggota tim perlu membuat akun di komputernya sendiri.
+
+## Konfigurasi
+
 Konfigurasi dibaca dari `.env` di root repositori. Tanpa `.env`, server memakai nilai bawaan berikut.
 
 | Variabel | Bawaan | Keterangan |
@@ -31,7 +43,9 @@ Pengujian memakai SQLite di memori, sehingga data aplikasi tidak tersentuh. Untu
 ## Struktur
 
 - `src/routes/`: alamat API dan pemeriksaan input
-- `src/services/`: logika pesanan dan pembayaran
+- `src/auth.js`: penjaga endpoint khusus kasir
+- `src/services/`: logika pesanan, pembayaran, login, dan laporan penjualan
+- `scripts/kasir.js`: membuat akun kasir
 - `src/data/menus.js`: daftar menu dan harga. Ubah harga di sini, lalu jalankan ulang server
 - `src/migrations/`: struktur tabel. Setelah dipakai tim, jangan ubah file lama; tambahkan file baru (`002_...js`)
 

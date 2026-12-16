@@ -1,16 +1,20 @@
 import cors from 'cors'
 import express from 'express'
 import { HttpError } from './errors.js'
+import { authRouter } from './routes/auth.js'
 import { menusRouter } from './routes/menus.js'
 import { ordersRouter } from './routes/orders.js'
+import { reportsRouter } from './routes/reports.js'
 
 export const app = express()
 
 app.use(cors())
 app.use(express.json())
 
+app.use('/api/v1/auth', authRouter)
 app.use('/api/v1/menus', menusRouter)
 app.use('/api/v1/orders', ordersRouter)
+app.use('/api/v1/reports', reportsRouter)
 
 app.use(() => {
   throw new HttpError(404, 'Alamat tidak ditemukan.')

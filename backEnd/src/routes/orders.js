@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { requireCashier } from '../auth.js'
 import { HttpError } from '../errors.js'
 import { createOrder, getOrder, listOrders, todayWib, updateOrder } from '../services/orders.js'
 import { payOrder } from '../services/payments.js'
@@ -8,12 +9,19 @@ export const ordersRouter = Router()
 
 const EMPTY_ORDER = 'Pesanan masih kosong. Pilih minimal satu menu.'
 
+// Tanpa login, halaman customer hanya boleh melihat nomor antrean untuk menghitung posisinya.
+// Jika token dikirim, token itu harus sah, sehingga kasir yang sesinya habis tetap mendapat 401.
+const isPublicQueue = (req) => req.query.status === 'pending' && !req.get('Authorization')
+const toPublic = ({ id, queue_number, status }) => ({ id, queue_number, status })
+
+ordersRouter.get('/', (req, res, next) => (isPublicQueue(req) ? next() : requireCashier(req, res, next)))
 ordersRouter.get('/', async (req, res) => {
   const { status, date } = req.query
   if (status !== undefined && status !== 'pending' && status !== 'paid') {
     throw new HttpError(400, 'Status harus "pending" atau "paid".')
   }
-  res.json(await listOrders({ status, date: date === undefined ? todayWib() : parseDate(date) }))
+  const orders = await listOrders({ status, date: date === undefined ? todayWib() : parseDate(date) })
+  res.json(isPublicQueue(req) ? orders.map(toPublic) : orders)
 })
 
 ordersRouter.post('/', async (req, res) => {
@@ -30,7 +38,7 @@ ordersRouter.get('/:id', async (req, res) => {
   res.json(await getOrder(parseOrderId(req.params.id)))
 })
 
-ordersRouter.patch('/:id', async (req, res) => {
+ordersRouter.patch('/:id', requireCashier, async (req, res) => {
   const id = parseOrderId(req.params.id)
   const { order_type, items } = req.body ?? {}
   if (order_type === undefined && items === undefined) {
@@ -44,7 +52,7 @@ ordersRouter.patch('/:id', async (req, res) => {
   )
 })
 
-ordersRouter.post('/:id/payments', async (req, res) => {
+ordersRouter.post('/:id/payments', requireCashier, async (req, res) => {
   const id = parseOrderId(req.params.id)
   const { method, cash_received } = req.body ?? {}
 

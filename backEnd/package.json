@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "kasir": "node scripts/kasir.js",
     "test": "node --test"
   },
   "dependencies": {
