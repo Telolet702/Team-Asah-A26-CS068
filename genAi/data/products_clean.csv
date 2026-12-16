@@ -1,0 +1,25 @@
+product_id,product_name,category,unit_price
+P001,Mie Ayam,Makanan,18000
+P002,Mie Ayam Bakso,Makanan,25000
+P003,Mie Ayam Tetelan,Makanan,25000
+P004,Mie Ayam Bakso Tetelan,Makanan,28000
+P005,Bakso Komplit,Makanan,28000
+P006,Bakso Urat,Makanan,28000
+P007,Bakso Halus,Makanan,28000
+P008,Air Mineral,Minuman,5000
+P009,Air Es / Es Batu,Minuman,2000
+P010,Es Teh,Minuman,5000
+P011,Teh Panas,Minuman,5000
+P012,Es Jeruk,Minuman,7000
+P013,Jeruk Panas,Minuman,7000
+P014,Es Jeruk Nipis,Minuman,7000
+P015,Jeruk Nipis Panas,Minuman,7000
+P016,Kerupuk Gantung,Tambahan,2000
+P017,Kerupuk Meja,Tambahan,5000
+P018,Telur,Tambahan,5000
+P019,Lontong,Tambahan,4000
+P020,Tambah Ayam (Mie Ayam),Tambahan,5000
+P021,Tambah Tetelan,Tambahan,5000
+P022,Keripik Pangsit Isi 5,Tambahan,5000
+P023,Ceker,Tambahan,5000
+P024,Kacang,Tambahan,5000
