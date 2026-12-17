@@ -1,4 +1,4 @@
 .env
 __pycache__/
 venv/
-genAi/dataset_transaksi_paddock.csv
+dataset_transaksi_paddock.csv
