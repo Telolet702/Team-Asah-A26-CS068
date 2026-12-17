@@ -1,0 +1,17 @@
+# Render Blueprint: deploy service FastAPI di folder genAi/
+services:
+  - type: web
+    name: paddock-genai
+    runtime: python
+    plan: free
+    rootDir: genAi
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: GEMINI_API_KEY
+        sync: false          # diisi manual di dashboard Render, jangan di-commit
+      - key: ALLOWED_ORIGINS
+        value: "*"           # ganti dengan domain frontend, pisahkan dengan koma
