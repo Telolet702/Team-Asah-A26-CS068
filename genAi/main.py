@@ -10,6 +10,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
+from pathlib import Path
+from fastapi.responses import FileResponse
+
 
 urllib3_cn.allowed_gai_family = lambda: socket.AF_INET
 
@@ -23,7 +26,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",")],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -32,8 +35,9 @@ app.add_middleware(
 API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 
 # Load Model Rekomendasi Terlatih
-MODEL_PATH = "models/model_rekomendasi.pkl"
-rec_model = joblib.load(MODEL_PATH) if os.path.exists(MODEL_PATH) else None
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "models" / "model_rekomendasi.pkl"
+rec_model = joblib.load(MODEL_PATH) if MODEL_PATH.exists() else None
 
 # Katalog & Harga Resmi Mie Ayam Paddock (24 Item)
 KATALOG_HARGA = {
@@ -87,24 +91,12 @@ def call_gemini_rest(
     prompt_text: str,
     system_instruction: Optional[str] = None,
     temperature: float = 0.1,
-    max_tokens: int = 300,
+    max_tokens: int = 1024,
     json_mode: bool = False
 ) -> str:
     """Memanggil Gemini REST API dengan payload standar dan fallback model otomatis."""
     if not API_KEY:
-        raise ValueError("GEMINI_API_KEY belum diisi di file .env")
-
-    payload: Dict[str, Any] = {
-        "contents": [{"role": "user", "parts": [{"text": prompt_text}]}],
-        "generationConfig": {
-            "temperature": temperature,
-            "maxOutputTokens": max_tokens,
-        }
-    }
-    if system_instruction:
-        payload["system_instruction"] = {"parts": [{"text": system_instruction}]}
-    if json_mode:
-        payload["generationConfig"]["responseMimeType"] = "application/json"
+        raise ValueError("GEMINI_API_KEY belum diisi di environment variable")
 
     models_to_try = [
         "gemini-2.5-flash-lite",
@@ -115,13 +107,33 @@ def call_gemini_rest(
     last_err = ""
 
     for model_name in models_to_try:
+        gen_config: Dict[str, Any] = {
+            "temperature": temperature,
+            "maxOutputTokens": max_tokens,
+        }
+        # Matikan internal thinking pada seri 2.5 agar token jawaban tidak terpotong & lebih cepat
+        if "2.5" in model_name:
+            gen_config["thinkingConfig"] = {"thinkingBudget": 0}
+        if json_mode:
+            gen_config["responseMimeType"] = "application/json"
+
+        payload: Dict[str, Any] = {
+            "contents": [{"role": "user", "parts": [{"text": prompt_text}]}],
+            "generationConfig": gen_config,
+        }
+        if system_instruction:
+            payload["system_instruction"] = {"parts": [{"text": system_instruction}]}
+
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={API_KEY}"
         try:
             resp = requests.post(url, json=payload, timeout=25)
             if resp.status_code == 200:
                 data = resp.json()
-                print(f"[GEMINI OK]: Berhasil dijawab oleh {model_name}")
-                return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                parts = data["candidates"][0]["content"].get("parts", [])
+                text_parts = [p["text"] for p in parts if "text" in p and not p.get("thought")]
+                if text_parts:
+                    print(f"[GEMINI OK]: Berhasil dijawab oleh {model_name}")
+                    return "".join(text_parts).strip()
             last_err = f"[{model_name}] HTTP {resp.status_code}: {resp.text[:200]}"
             print(f"[GEMINI WARN]: {last_err}")
         except requests.exceptions.RequestException as req_err:
@@ -146,6 +158,12 @@ def prediksi_item_pendamping(items: List[str], top_k: int = 3) -> List[Dict[str,
     urut = sorted(skor_kandidat.items(), key=lambda x: x[1], reverse=True)[:top_k]
     return [{"menu": k, "skor": round(v, 3)} for k, v in urut]
 
+@app.get("/")
+def serve_frontend():
+    html_path = BASE_DIR.parent / "index.html"
+    if html_path.exists():
+        return FileResponse(html_path)
+    return {"message": "FastAPI aktif, namun index.html tidak ditemukan."}
 
 @app.get("/health")
 def health_check():
@@ -181,7 +199,7 @@ def get_recommendations(req: RecommendRequest):
     """
 
     try:
-        raw_text = call_gemini_rest(prompt, temperature=0.3, max_tokens=200, json_mode=True)
+        raw_text = call_gemini_rest(prompt, temperature=0.3, max_tokens=512, json_mode=True)
         ai_text = json.loads(raw_text)
         return {
             "status": "success",
@@ -230,12 +248,12 @@ def chat_assistant(req: ChatRequest):
             konteks_data,
             system_instruction=system_instruction,
             temperature=0.1,
-            max_tokens=300
+            max_tokens=1024
         )
         return {"status": "success", "reply": reply_text}
     except Exception as e:
         print(f"[GEMINI FALLBACK]: {e}")
         return {
             "status": "fallback",
-            "reply": f"Maaf, asisten AI belum dapat merespons. Penyebab: {e}"
+            "reply": "Maaf, server AI sedang sibuk karena lonjakan trafik. Silakan kirim ulang pertanyaan Anda beberapa detik lagi."
         }
