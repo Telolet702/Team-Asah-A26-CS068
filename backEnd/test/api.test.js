@@ -237,6 +237,48 @@ test('login: tebakan password dibatasi', async () => {
   assert.equal(results.filter((r) => r.status === 429).length, 2)
 })
 
+test('daftar akun: akun baru langsung masuk, username terpakai tidak bisa ditimpa', async () => {
+  const account = { username: ' Kasir.Baru ', name: ' Baru ', password: 'password-baru' }
+  const { status, body } = await api('POST', '/auth/register', account, null)
+  assert.equal(status, 201)
+  assert.deepEqual(body.cashier, { username: 'kasir.baru', name: 'Baru' })
+  assert.equal((await api('GET', '/orders', undefined, body.token)).status, 200)
+
+  const taken = await api('POST', '/auth/register', { ...account, password: 'mengambil-alih' }, null)
+  assert.equal(taken.status, 409)
+  const signIn = { username: 'kasir.baru', password: 'password-baru' }
+  assert.equal((await api('POST', '/auth/login', signIn, null)).status, 200)
+
+  const invalid = [
+    {},
+    { ...account, name: 5 },
+    { ...account, username: 'a b' },
+    { ...account, username: 'lain', name: 'x'.repeat(41) },
+    { ...account, username: 'lain', password: 'pendek' },
+  ]
+  for (const body of invalid) {
+    assert.equal((await api('POST', '/auth/register', body, null)).status, 400, JSON.stringify(body))
+  }
+})
+
+test('ganti password: wajib password lama, sesi lama ikut keluar', async () => {
+  const account = { username: 'kasir-tiga', password: 'password-lama' }
+  await saveCashier({ ...account, name: 'Tiga' })
+  const old = (await api('POST', '/auth/login', account, null)).body.token
+  const change = (body) => api('POST', '/auth/password', body, null)
+  const next = { username: account.username, old_password: account.password, new_password: 'password-baru' }
+
+  assert.equal((await change({ username: account.username })).status, 400)
+  assert.equal((await change({ ...next, old_password: 'tebakan-salah' })).status, 401)
+  assert.equal((await change({ ...next, new_password: 'pendek' })).status, 400)
+  assert.equal((await api('GET', '/orders', undefined, old)).status, 200)
+
+  assert.equal((await change({ ...next, username: ' KASIR-tiga ' })).status, 204)
+  assert.equal((await api('GET', '/orders', undefined, old)).status, 401)
+  assert.equal((await api('POST', '/auth/login', account, null)).status, 401)
+  assert.equal((await api('POST', '/auth/login', { ...account, password: 'password-baru' }, null)).status, 200)
+})
+
 test('akses: customer tanpa login bisa memesan, tetapi tidak bisa memakai fitur kasir', async () => {
   const created = await api('POST', '/orders', { customer_name: 'Ani', items: [item(1, 1)] }, null)
   assert.equal(created.status, 201)

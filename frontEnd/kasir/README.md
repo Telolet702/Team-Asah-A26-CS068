@@ -9,11 +9,11 @@ Jalankan back-end lebih dulu (lihat `backEnd/README.md`), lalu:
     npm install
     npm run dev
 
-Buka `http://localhost:5174`, lalu masuk dengan akun kasir. Buat akunnya dengan `npm run kasir` di folder `backEnd`. Jika alamat back-end bukan `http://localhost:3000/api/v1`, salin `.env.example` menjadi `.env` dan ubah `VITE_API_URL`.
+Buka `http://localhost:5174`, lalu masuk dengan akun kasir. Belum punya akun? Pilih **Daftar** di halaman login. Jika alamat back-end bukan `http://localhost:3000/api/v1`, salin `.env.example` menjadi `.env` dan ubah `VITE_API_URL`.
 
 ## Alur
 
-Kasir masuk lebih dulu. Sesi berlaku 12 jam, setelah itu halaman login muncul lagi.
+Kasir masuk lebih dulu. Sesi berlaku 12 jam, setelah itu halaman login muncul lagi. Di halaman login kasir juga bisa mendaftar akun baru dan mengganti password.
 
 1. Pesanan dari customer muncul di antrean (diperbarui setiap 5 detik). Di layar lebar pesanan terdepan langsung terbuka; di HP kasir memilih dari daftar antrean.
 2. Kasir memeriksa isi pesanan, mengubah jumlah, dan memilih makan di tempat atau bawa pulang.
@@ -24,7 +24,7 @@ Kasir masuk lebih dulu. Sesi berlaku 12 jam, setelah itu halaman login muncul la
 
 - `src/lib/api.js`: semua panggilan ke back-end
 - `src/lib/session.js`: sesi login yang tersimpan di browser
-- `src/components/LoginPage.jsx`: halaman login
+- `src/components/LoginPage.jsx`: halaman masuk, daftar akun, dan ganti password
 - `src/lib/useQueue.js`: pembaruan antrean berkala
 - `src/components/OrderPanel.jsx`: mengatur langkah satu pesanan (`EditStep`, `PayStep`, `DoneStep`)
 - `src/components/Screen.jsx`: kerangka layar yang dipakai semua langkah (HP dan desktop)

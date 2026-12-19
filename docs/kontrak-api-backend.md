@@ -4,7 +4,9 @@ Alamat dasar: `http://localhost:3000/api/v1`
 
 | Metode | Alamat | Fungsi | Login kasir |
 | --- | --- | --- | --- |
+| POST | `/auth/register` | Mendaftar akun kasir baru | Tidak |
 | POST | `/auth/login` | Masuk sebagai kasir | Tidak |
+| POST | `/auth/password` | Mengganti password | Tidak, wajib password lama |
 | POST | `/auth/logout` | Keluar | Ya |
 | GET | `/menus` | Daftar menu dan harga | Tidak |
 | POST | `/orders` | Membuat pesanan | Tidak |
@@ -18,8 +20,21 @@ Alamat dasar: `http://localhost:3000/api/v1`
 
 - Nominal berupa bilangan bulat rupiah. Waktu dalam UTC (ISO 8601), sedangkan `order_date` memakai tanggal WITA.
 - Semua kesalahan berbentuk `{ "message": "..." }` dan pesannya dapat langsung ditampilkan ke pengguna.
-- Kode status: `400` input tidak valid, `401` belum login atau sesi berakhir, `404` tidak ditemukan, `409` pesanan tidak dapat diubah karena sudah lunas, `429` terlalu banyak percobaan login.
+- Kode status: `400` input tidak valid, `401` belum login atau sesi berakhir, `404` tidak ditemukan, `409` pesanan tidak dapat diubah karena sudah lunas atau username sudah dipakai, `429` terlalu banyak percobaan.
 - Endpoint yang memerlukan login harus menerima header `Authorization: Bearer <token>`.
+
+## POST /auth/register
+
+Siapa saja boleh mendaftar dari halaman login kasir.
+
+```json
+{ "username": "budi", "name": "Budi", "password": "..." }
+```
+
+- `username` 3-40 karakter: huruf, angka, titik, garis bawah, atau tanda hubung. Disimpan dalam huruf kecil.
+- `name` 1-40 karakter, `password` minimal 8 karakter.
+
+Respons `201` sama dengan `POST /auth/login`, sehingga akun baru langsung masuk. Username yang sudah dipakai ditolak dengan `409` dan akun lamanya tidak berubah. Paling banyak 10 pendaftaran per alamat IP dalam 15 menit.
 
 ## POST /auth/login
 
@@ -34,6 +49,14 @@ Respons `200`:
 ```
 
 Token berlaku 12 jam. Setelah 10 kali gagal dalam 15 menit, percobaan berikutnya untuk username itu dari alamat IP yang sama ditolak dengan `429`.
+
+## POST /auth/password
+
+```json
+{ "username": "budi", "old_password": "...", "new_password": "..." }
+```
+
+Respons `204` tanpa isi. Password lama yang salah ditolak dengan `401`, dan batas percobaannya sama dengan login. Semua token akun itu dimatikan, jadi perangkat yang sedang masuk harus login lagi.
 
 ## POST /auth/logout
 

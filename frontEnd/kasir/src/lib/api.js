@@ -22,6 +22,13 @@ async function request(method, url, data, params) {
 export const login = async (username, password) =>
   setSession(await request('post', '/auth/login', { username, password }))
 
+// Akun baru langsung masuk.
+export const register = async (username, name, password) =>
+  setSession(await request('post', '/auth/register', { username, name, password }))
+
+export const changePassword = (username, oldPassword, newPassword) =>
+  request('post', '/auth/password', { username, old_password: oldPassword, new_password: newPassword })
+
 // Perangkat ini langsung keluar walaupun server sedang tidak dapat dihubungi.
 export function logout() {
   request('post', '/auth/logout').catch(() => {})
