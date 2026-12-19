@@ -1,3 +1,4 @@
+import { logout } from '../lib/api'
 import { jam, orderTitle, ORDER_TYPES } from '../lib/format'
 import Icon from './Icon'
 import OrderCard from './OrderCard'
@@ -22,6 +23,12 @@ export default function QueuePage({ queue, images, connected, onSelect }) {
             <img src="/img/logo_mie_ayam.jpg" alt="" className="h-10 w-10" />
             <p className="text-xs font-bold tracking-wide text-sun">KASIR PADDOCK</p>
           </div>
+          <button
+            onClick={logout}
+            className="absolute right-4 top-4 flex min-h-11 items-center gap-2 rounded-xl bg-maroon px-3 text-sm font-semibold"
+          >
+            <Icon name="logout" /> Keluar
+          </button>
           <h1 className="mt-3 w-52 text-2xl font-bold leading-tight">Pesanan yang perlu dilayani</h1>
         </div>
       </div>
