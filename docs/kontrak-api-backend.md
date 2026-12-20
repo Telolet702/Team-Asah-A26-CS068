@@ -168,4 +168,5 @@ Contoh: `/reports/sales?from=2026-12-01&to=2026-12-31`. `from` dan `to` wajib, b
 
 - Hanya menghitung pesanan lunas, dikelompokkan menurut `order_date` (WITA).
 - `daily` memuat semua tanggal dalam rentang, termasuk yang tidak ada penjualan.
+- Jika `from` sama dengan `to` (laporan satu hari), respons juga memuat `hourly`: 24 baris `{ "hour": 0-23, "revenue", "transactions" }` menurut jam pesanan dibuat (WITA), termasuk jam tanpa penjualan. Untuk rentang lebih dari satu hari, `hourly` tidak dikirim.
 - `menus` diurutkan dari jumlah terjual terbanyak.

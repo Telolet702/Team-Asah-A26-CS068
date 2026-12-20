@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { rupiah, rupiahSingkat, tanggal } from '../lib/format'
 
 // Batas atas sumbu yang mudah dibaca: 1, 2, 4, 6, 8, atau 10 kali kelipatan sepuluh.
-function niceMax(value) {
+export function niceMax(value) {
   if (value <= 0) return 100000
   const unit = 10 ** Math.floor(Math.log10(value))
   return [1, 2, 4, 6, 8, 10].find((step) => step * unit >= value) * unit

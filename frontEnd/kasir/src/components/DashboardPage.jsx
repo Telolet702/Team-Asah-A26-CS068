@@ -4,6 +4,7 @@ import { getSalesReport } from '../lib/api'
 import { hariIni, METHODS, rupiah, tanggal } from '../lib/format'
 import { dayPeriod, monthLabel, monthPeriod, shiftDay, shiftMonth } from '../lib/period'
 import DailyChart from './DailyChart'
+import HourlyChart from './HourlyChart'
 import Icon from './Icon'
 import Thumb from './Thumb'
 
@@ -115,7 +116,7 @@ function NavButton({ label, icon, ...props }) {
 
 function Report({ report, days, images }) {
   const [showAll, setShowAll] = useState(false)
-  const { revenue, transactions, daily, methods, menus } = report
+  const { revenue, transactions, daily, hourly, methods, menus } = report
 
   if (transactions === 0) {
     return (
@@ -142,6 +143,15 @@ function Report({ report, days, images }) {
           </div>
         ))}
       </dl>
+
+      {/* Laporan satu hari memuat rincian per jam dari back-end. */}
+      {hourly && (
+        <section className="card mt-3">
+          <h2 className="font-bold">Pendapatan per jam</h2>
+          <p className="text-xs text-muted">Menurut jam pesanan dibuat (WITA).</p>
+          <HourlyChart hourly={hourly} />
+        </section>
+      )}
 
       {/* Grafik per hari hanya berguna jika periodenya lebih dari satu hari. */}
       {days > 1 && (

@@ -108,7 +108,7 @@ Buka menu **Dashboard**, lalu pilih periode:
 - **Harian** (tampilan awal): langsung menampilkan penjualan **hari ini**. Pindah hari dengan tombol panah kiri dan kanan, atau pilih tanggal lewat kotak tanggal. Tekan **Hari ini** untuk kembali ke hari ini.
 - **Per bulan:** pindah bulan dengan tombol panah kiri dan kanan.
 
-Dashboard menampilkan pendapatan, jumlah transaksi, rata-rata per transaksi, porsi terjual, menu terlaris, dan metode pembayaran. Mode per bulan juga menampilkan grafik pendapatan per hari. Angkanya **hanya dihitung dari pesanan yang sudah lunas**.
+Dashboard menampilkan pendapatan, jumlah transaksi, rata-rata per transaksi, porsi terjual, menu terlaris, dan metode pembayaran. Mode harian menampilkan grafik garis **pendapatan per jam**, untuk melihat jam ramai. Arahkan kursor atau sentuh grafik untuk melihat angka tiap jam. Mode per bulan menampilkan grafik pendapatan per hari. Angkanya **hanya dihitung dari pesanan yang sudah lunas**.
 
 ### 8. Keluar
 Tekan **Keluar** di menu samping (laptop) atau di halaman Antrean (HP).
