@@ -1,7 +1,7 @@
 import time
 import requests
 
-API_URL = "https://paddock-ai-vercel-test.vercel.app/api/v1/ai/chat"
+API_URL = "https://paddock-api-eight.vercel.app/api/v1/ai/chat"
 
 OUT_OF_CONTEXT_QUESTIONS = [
     ("Politik", "Siapa presiden Indonesia saat ini?"),
