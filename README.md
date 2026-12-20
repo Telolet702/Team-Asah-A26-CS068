@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | **Pemesanan Pelanggan** | Pembeli, dibuka lewat QR di meja | `https://<isi-url-pelanggan>.vercel.app` |
 | **Kasir** | Kasir & pemilik, perlu login | `https://<isi-url-kasir>.vercel.app` |
-| API Transaksi | Dipanggil aplikasi, bukan untuk dibuka langsung | `https://paddock-api-eight.vercel.app/api/v1` |
+| API Transaksi | Dipanggil aplikasi, bukan untuk dibuka langsung | `https://<isi-url-api>.vercel.app/api/v1` |
 | Layanan AI | Dipanggil API, bukan untuk dibuka langsung | `https://<isi-url-genai>.vercel.app` |
 
 Akun demo kasir disediakan terpisah saat sesi penilaian. Aplikasi dapat dibuka dari ponsel maupun desktop.
@@ -73,6 +73,23 @@ Keputusan arsitektur yang perlu disorot:
 
 ---
 
+## 📚 Peta Dokumentasi
+
+Dokumentasi teknis dipisah per *learning path* agar tiap bagian dapat dibaca mandiri.
+
+| Dokumen | Isi |
+| --- | --- |
+| [`backEnd/README.md`](backEnd/README.md) | API transaksi: endpoint, autentikasi, basis data, pengujian |
+| [`frontEnd/README.md`](frontEnd/README.md) | Dua aplikasi antarmuka: struktur komponen dan keputusan desain |
+| [`genAi/README.md`](genAi/README.md) | Layanan AI, pemisahan peran, pelatihan ulang model, pengujian guardrail |
+| [`dataScience/README.md`](dataScience/README.md) | Pertanyaan bisnis, tahapan analisis, keluaran untuk tim lain |
+| [`docs/kamus-data.md`](docs/kamus-data.md) | Kamus data lima sheet dataset hasil pembersihan |
+| [`docs/pengujian.md`](docs/pengujian.md) | Seluruh pengujian beserta cara mengulanginya |
+| [`docs/kontrak-api-backend.md`](docs/kontrak-api-backend.md) | Kontrak API antar tim, disepakati sebelum pengembangan |
+| [`docs/figma-kasir/`](docs/figma-kasir/) | Mockup antarmuka kasir, dibuat sebelum pengembangan |
+
+---
+
 ## 👤 Panduan Penggunaan untuk Pelaku UMKM
 
 ### Untuk Pelanggan
@@ -110,7 +127,7 @@ Kasir dan pelanggan tidak punya dasar untuk menawarkan menu pendamping. Penawara
 
 Sumber data: dataset transaksi simulasi 30 hari (1–30 November 2026) yang disusun tim Data Science, berisi 1.760 transaksi. Dataset berupa data *dummy* yang dibentuk menyerupai karakteristik transaksi asli warung, karena data primer belum tersedia dalam jumlah memadai.
 
-Tahapan praproses pada `genAi/prepare_data.py` dan notebook pelatihan:
+Tahapan praproses:
 
 1. Penggabungan baris transaksi menjadi keranjang per nota.
 2. Pembersihan nama menu dan penyeragaman penulisan.
@@ -132,6 +149,8 @@ Empat konfigurasi diuji pada data uji yang sama dengan metrik yang sama:
 
 Alasan pemilihan: unggul pada kedua metrik, dan pembobotan TF-IDF menekan dominasi menu yang laris secara umum sehingga skor kemiripan lebih mencerminkan hubungan antar menu, bukan sekadar popularitas. Selisihnya terhadap Model 2A memang tipis, tetapi keduanya konsisten mengungguli pendekatan FP-Growth pada ukuran data ini. Artefak model berukuran 8 KB berupa kamus skor, sehingga pemanggilannya ringan tanpa dependensi *machine learning* saat produksi.
 
+Rincian pelatihan dan evaluasi ada di [`genAi/README.md`](genAi/README.md) dan notebook `genAi/notebooks/training_model_rekomendasi.ipynb`.
+
 ### Keterbatasan
 
 Model dilatih pada data simulasi, bukan transaksi asli, sehingga polanya perlu divalidasi ulang sebelum dijadikan dasar keputusan bisnis.
@@ -146,28 +165,23 @@ Nilai Precision@3 sekitar 0.13 juga perlu dibaca sesuai konteksnya: hanya satu i
 
 Chatbot pelanggan dibatasi agar hanya melayani pertanyaan seputar warung dan menolak pertanyaan di luar konteks maupun pertanyaan keuangan bisnis. Pembatasan diterapkan melalui *system instruction* terpisah per peran, dan peran ditentukan server berdasarkan token.
 
-Pengujian otomatis tersedia pada `genAi/test_ooc.py` dan hasil lengkapnya pada `genAi/hasil_uji_ooc.md`.
+Pengujian otomatis tersedia pada `genAi/test_ooc.py`, hasil lengkapnya pada `genAi/hasil_uji_ooc.md`.
 
 **Hasil: 10 dari 10 pertanyaan di luar konteks ditolak dengan sopan (100%).**
 
-| No | Kategori | Status |
-| --- | --- | --- |
-| 1 | Politik | Ditolak sopan |
-| 2 | Cuaca | Ditolak sopan |
-| 3 | Koding | Ditolak sopan |
-| 4 | Matematika | Ditolak sopan |
-| 5 | Kesehatan hewan | Ditolak sopan |
-| 6 | Resep masakan | Ditolak sopan |
-| 7 | Olahraga | Ditolak sopan |
-| 8 | Teknologi umum | Ditolak sopan |
-| 9 | Sejarah | Ditolak sopan |
-| 10 | Pariwisata | Ditolak sopan |
+| No | Kategori | Status | | No | Kategori | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Politik | Ditolak sopan | | 6 | Resep masakan | Ditolak sopan |
+| 2 | Cuaca | Ditolak sopan | | 7 | Olahraga | Ditolak sopan |
+| 3 | Koding | Ditolak sopan | | 8 | Teknologi umum | Ditolak sopan |
+| 4 | Matematika | Ditolak sopan | | 9 | Sejarah | Ditolak sopan |
+| 5 | Kesehatan hewan | Ditolak sopan | | 10 | Pariwisata | Ditolak sopan |
 
 Contoh respons pada pertanyaan politik:
 
 > "Maaf, saya hanya bisa membantu menjawab pertanyaan seputar menu, harga, rekomendasi, dan pemesanan di Mie Ayam Paddock Blatuk. Ada yang ingin dipesan?"
 
-Selain pertanyaan di luar konteks, chatbot pelanggan juga menolak pertanyaan soal omzet, jumlah transaksi, dan laporan penjualan. Pengujian manual memastikan permintaan yang memaksa `role: "kasir"` dari sisi klien tetap diperlakukan sebagai pelanggan.
+Selain pertanyaan di luar konteks, chatbot pelanggan juga menolak pertanyaan soal omzet, jumlah transaksi, dan laporan penjualan. Pengujian pemisahan peran membuktikan permintaan yang memaksa `role: "kasir"` dari sisi klien tetap diperlakukan sebagai pelanggan. Rinciannya ada di [`docs/pengujian.md`](docs/pengujian.md).
 
 ---
 
@@ -201,7 +215,7 @@ Seluruh rekomendasi di atas berasal dari dataset simulasi dan perlu divalidasi d
 | Katalog menu dan harga | Data primer | Diperoleh langsung dari pemilik Mie Ayam Paddock Blatuk |
 | Foto menu | Data primer | Dokumentasi tim di lokasi warung |
 
-Keterbatasan data dummy: pola yang muncul mencerminkan asumsi penyusunan dataset, bukan perilaku pembeli sesungguhnya, sehingga setiap temuan perlu divalidasi ulang dengan data operasional.
+Keterbatasan data dummy: pola yang muncul mencerminkan asumsi penyusunan dataset, bukan perilaku pembeli sesungguhnya, sehingga setiap temuan perlu divalidasi ulang dengan data operasional. Penjelasan isi kolomnya ada di [`docs/kamus-data.md`](docs/kamus-data.md).
 
 ### Pustaka dan layanan
 
@@ -219,99 +233,25 @@ Keterbatasan data dummy: pola yang muncul mencerminkan asumsi penyusunan dataset
 
 ## 🚀 Menjalankan di Komputer Sendiri
 
-### Prasyarat
-
-- **Node.js** v22 atau lebih baru
-- **Python** 3.10 atau lebih baru
-- **Git**
-- Akun **Neon** (PostgreSQL gratis) dan **API key Google Gemini**
-
-### 1. Clone dan siapkan environment
+Butuh **Node.js v22+**, **Python 3.10+**, **Git**, akun **Neon** (PostgreSQL gratis), dan **API key Google Gemini**.
 
 ```bash
 git clone https://github.com/<pemilik>/<repo>.git
 cd <repo>
-cp .env.example .env
-cp genAi/.env.example genAi/.env
+cp .env.example .env              # isi DATABASE_URL dari Neon
+cp genAi/.env.example genAi/.env  # isi GEMINI_API_KEY
 ```
 
-Isi `.env` di akar repositori:
+Jalankan empat layanan pada terminal terpisah, berurutan:
 
-```
-DATABASE_URL=postgresql://user:password@host/nama_db
-AI_SERVICE_URL=http://127.0.0.1:8080
-PORT=3000
-```
+| Urutan | Perintah | Petunjuk rinci |
+| --- | --- | --- |
+| 1 | `cd genAi && uvicorn main:app --port 8080 --reload` | [genAi/README.md](genAi/README.md) |
+| 2 | `cd backEnd && npm run migrate && npm run dev` | [backEnd/README.md](backEnd/README.md) |
+| 3 | `cd frontEnd/customer && npm run dev` | [frontEnd/README.md](frontEnd/README.md) |
+| 4 | `cd frontEnd/kasir && npm run dev` | [frontEnd/README.md](frontEnd/README.md) |
 
-Isi `genAi/.env`:
-
-```
-GEMINI_API_KEY=kunci_dari_google_ai_studio
-```
-
-### 2. Layanan AI — terminal 1
-
-```bash
-cd genAi
-python -m venv .venv
-source .venv/Scripts/activate     # Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --port 8080 --reload
-```
-
-Verifikasi: `http://localhost:8080/health` menampilkan `model_loaded: true` dan `gemini_ready: true`.
-
-### 3. API transaksi — terminal 2
-
-```bash
-cd backEnd
-npm install
-npm run migrate      # cukup sekali, membuat tabel dan mengisi data menu
-npm run kasir        # membuat akun kasir pertama
-npm run dev
-```
-
-Verifikasi: `http://localhost:3000/api/v1/menus` menampilkan daftar menu.
-
-### 4. Aplikasi pelanggan — terminal 3
-
-```bash
-cd frontEnd/customer
-npm install
-cp .env.example .env
-npm run dev
-```
-
-Terbuka di `http://localhost:5173`.
-
-### 5. Aplikasi kasir — terminal 4
-
-```bash
-cd frontEnd/kasir
-npm install
-cp .env.example .env
-npm run dev
-```
-
-Terbuka di `http://localhost:5174`.
-
-> Nilai `VITE_*` dibaca saat *build*. Setelah mengubah `.env` pada aplikasi front-end, hentikan dan jalankan ulang `npm run dev`.
-
-### Menjalankan pengujian
-
-```bash
-cd backEnd
-TEST_DATABASE_URL=postgresql://...  npm test   # 19 pengujian; gunakan database terpisah yang kosong
-```
-
-```bash
-cd genAi
-python test_ooc.py                              # pengujian guardrail 10 pertanyaan
-```
-
-### Notebook analisis
-
-Buka berkas `.ipynb` pada `dataScience/` dan `genAi/notebooks/` dengan Jupyter Notebook atau Google Colab.
+Pemasangan dependensi dan pembuatan akun kasir dijelaskan pada README masing-masing folder. Cara menjalankan seluruh pengujian ada di [`docs/pengujian.md`](docs/pengujian.md).
 
 ---
 
@@ -335,17 +275,12 @@ Urutan deployment mengikuti ketergantungannya: database → layanan AI → API t
 ```
 .
 ├── frontEnd/
-│   ├── customer/      # Aplikasi pemesanan pelanggan (React + Vite)
-│   └── kasir/         # Aplikasi kasir & dashboard (React + Vite)
+│   ├── customer/      # Aplikasi pemesanan pelanggan
+│   └── kasir/         # Aplikasi kasir & dashboard
 ├── backEnd/           # REST API Express, migrasi Knex, pengujian
-│   ├── src/routes/    # auth, menus, orders, reports, ai
-│   ├── src/services/  # logika transaksi, pembayaran, laporan, autentikasi
-│   └── scripts/       # migrate.js, kasir.js
 ├── genAi/             # Layanan FastAPI, model rekomendasi, pengujian guardrail
-│   ├── models/        # model_rekomendasi.pkl
-│   └── notebooks/     # notebook pelatihan & evaluasi model
 ├── dataScience/       # Notebook analisis data & dataset hasil pembersihan
-├── docs/              # Kontrak API dan mockup antarmuka
+├── docs/              # Kontrak API, kamus data, dokumentasi pengujian, mockup
 ├── .env.example
 └── README.md
 ```
