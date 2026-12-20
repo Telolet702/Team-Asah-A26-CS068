@@ -12,6 +12,8 @@ export const app = express()
 app.use(cors())
 app.use(express.json())
 
+app.get('/api/v1/health', (_req, res) => res.json({ status: 'ok' }))
+
 app.use('/api/v1/ai', aiRouter)
 app.use('/api/v1/auth', authRouter)
 app.use('/api/v1/menus', menusRouter)
