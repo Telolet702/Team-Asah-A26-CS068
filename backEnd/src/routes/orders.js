@@ -1,9 +1,18 @@
 import { Router } from 'express'
 import { requireCashier } from '../auth.js'
 import { HttpError } from '../errors.js'
-import { createOrder, getOrder, listOrders, todayWib, updateOrder } from '../services/orders.js'
+import { createOrder, getOrder, listOrders, todayWita, updateOrder } from '../services/orders.js'
 import { payOrder } from '../services/payments.js'
-import { isPositiveInt, parseDate, parseItems, parseName, parseOrderId, parseOrderType } from '../validation.js'
+import {
+  orderStatusSchema,
+  parseDate,
+  parseItems,
+  parseName,
+  parseOrderId,
+  parseOrderType,
+  paymentSchema,
+  validate,
+} from '../validation.js'
 
 export const ordersRouter = Router()
 
@@ -17,10 +26,8 @@ const toPublic = ({ id, queue_number, status }) => ({ id, queue_number, status }
 ordersRouter.get('/', (req, res, next) => (isPublicQueue(req) ? next() : requireCashier(req, res, next)))
 ordersRouter.get('/', async (req, res) => {
   const { status, date } = req.query
-  if (status !== undefined && status !== 'pending' && status !== 'paid') {
-    throw new HttpError(400, 'Status harus "pending" atau "paid".')
-  }
-  const orders = await listOrders({ status, date: date === undefined ? todayWib() : parseDate(date) })
+  validate(orderStatusSchema, status)
+  const orders = await listOrders({ status, date: date === undefined ? todayWita() : parseDate(date) })
   res.json(isPublicQueue(req) ? orders.map(toPublic) : orders)
 })
 
@@ -54,18 +61,7 @@ ordersRouter.patch('/:id', requireCashier, async (req, res) => {
 
 ordersRouter.post('/:id/payments', requireCashier, async (req, res) => {
   const id = parseOrderId(req.params.id)
-  const { method, cash_received } = req.body ?? {}
-
-  if (method !== 'cash' && method !== 'qris') {
-    throw new HttpError(400, 'Pilih metode pembayaran: tunai atau QRIS.')
-  }
-  // cash_received boleh tidak dikirim, tetapi jika dikirim harus berisi nominal.
-  if (cash_received !== undefined) {
-    if (method !== 'cash') throw new HttpError(400, 'Uang diterima hanya untuk pembayaran tunai.')
-    if (!isPositiveInt(cash_received)) {
-      throw new HttpError(400, 'Isi uang yang diterima dengan nominal yang benar.')
-    }
-  }
+  const { method, cash_received } = validate(paymentSchema, req.body ?? {})
 
   res.json(await payOrder(id, { method, cashReceived: cash_received ?? null }))
 })

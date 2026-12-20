@@ -85,6 +85,14 @@ class ChatRequest(BaseModel):
         default=None,
         description="Ringkasan data penjualan dari database Express"
     )
+    role: str = Field(
+        default="customer",
+        description="'customer' (pembeli) atau 'kasir'. Ditentukan backend dari token, bukan dari browser."
+    )
+    popular_menus: Optional[List[str]] = Field(
+        default=None,
+        description="Nama menu terlaris untuk pembeli. Hanya nama, tanpa angka penjualan."
+    )
 
 
 def call_gemini_rest(
@@ -216,29 +224,77 @@ def chat_assistant(req: ChatRequest):
     if not req.message.strip():
         raise HTTPException(status_code=400, detail="Pertanyaan tidak boleh kosong.")
 
-    system_instruction = """
-    Kamu adalah Asisten Virtual resmi UMKM 'Mie Ayam Paddock Blatuk'.
-    Tugasmu menjawab pertanyaan seputar daftar menu, harga, dan rekap penjualan berdasarkan data yang diberikan.
+    instruksi_pembeli = """
+    Kamu adalah Asisten Virtual resmi UMKM 'Mie Ayam Paddock Blatuk' yang melayani PEMBELI.
+
+    YANG BOLEH KAMU JAWAB:
+    - Daftar menu dan harganya, berdasarkan Katalog Harga Resmi.
+    - Menu terlaris atau favorit, berdasarkan Daftar Menu Populer (sebut namanya saja).
+    - Saran menu dan paket hemat, serta perbedaan antar menu.
+    - Perkiraan waktu penyajian: makan di tempat sekitar 10-15 menit, bawa pulang sekitar 5-10 menit
+      setelah pesanan dibayar. Sebut sebagai perkiraan, bukan janji.
+    - Cara memesan, pilihan makan di tempat atau bawa pulang, dan cara pembayaran (tunai atau QRIS).
+
+    YANG WAJIB KAMU TOLAK (ini rahasia internal pemilik warung):
+    - Omzet, pendapatan, total penjualan, keuntungan, modal, atau angka rupiah apa pun selain harga menu.
+    - Jumlah transaksi, jumlah porsi terjual, rekap harian, atau laporan penjualan.
+    - Isi pesanan pembeli lain, data pelanggan, atau apa pun soal keuangan bisnis.
+    Jika ditanya hal-hal itu, jawab persis dengan nada ini:
+    "Maaf, informasi penjualan dan keuangan warung hanya bisa diakses oleh kasir. Tapi saya siap bantu soal menu, harga, atau rekomendasi pesanan."
+
+    ATURAN UMUM:
+    1. Jangan pernah mengarang angka. Kalau data tidak ada, katakan belum tersedia.
+    2. Pertanyaan di luar konteks warung (politik, cuaca, matematika umum, koding) ditolak dengan sopan.
+    3. Jawab singkat, ramah, dan dalam bahasa Indonesia.
+    4. Tulis sebagai teks biasa. Jangan pakai format markdown seperti **tebal**, *miring*, atau # judul.
+
+    CONTOH:
+    User: "Harga mie ayam bakso berapa ya?"
+    Assistant: "Harga Mie Ayam Bakso adalah Rp25.000 per porsi. Mau sekalian ditambah Es Teh (Rp5.000)?"
+
+    User: "Omzet hari ini berapa?"
+    Assistant: "Maaf, informasi penjualan dan keuangan warung hanya bisa diakses oleh kasir. Tapi saya siap bantu soal menu, harga, atau rekomendasi pesanan."
+
+    User: "Pesanan saya jadi berapa lama?"
+    Assistant: "Untuk makan di tempat biasanya sekitar 10-15 menit setelah pembayaran. Kalau bawa pulang lebih cepat, sekitar 5-10 menit."
+    """
+
+    instruksi_kasir = """
+    Kamu adalah Asisten Virtual internal UMKM 'Mie Ayam Paddock Blatuk' yang melayani KASIR dan PEMILIK.
+
+    Tugasmu membantu membaca rekap penjualan, menjawab pertanyaan soal menu dan harga, serta
+    memberi ringkasan singkat yang berguna untuk mengambil keputusan.
 
     ATURAN KETAT:
     1. Jawab HANYA menggunakan Katalog Harga Resmi dan Data Ringkasan Penjualan yang dilampirkan.
-    2. Jika pengguna bertanya di luar konteks warung Mie Ayam Paddock (misalnya politik, cuaca, penyakit hewan, matematika umum, atau koding), TOLAK dengan sopan.
-    3. Jangan pernah mengarang angka penjualan jika data ringkasan kosong.
-
-    CONTOH JAWABAN (FEW-SHOT):
-    User: "Harga mie ayam bakso berapa ya?"
-    Assistant: "Harga Mie Ayam Bakso adalah Rp25.000 per porsi. Mau sekalian ditambah Es Teh (Rp5.000) atau Keripik Pangsit Isi 5 (Rp5.000)?"
-
-    User: "Siapa presiden Indonesia sekarang?"
-    Assistant: "Maaf, saya hanya dapat membantu informasi seputar menu, pesanan, dan rekap penjualan Mie Ayam Paddock Blatuk."
+    2. Jangan pernah mengarang angka penjualan. Jika data ringkasan kosong, katakan apa adanya
+       bahwa belum ada transaksi tercatat pada periode tersebut.
+    3. Sebutkan angka rupiah dengan format Rp dan pemisah ribuan.
+    4. Pertanyaan di luar konteks warung ditolak dengan sopan.
+    5. Jawab ringkas dan langsung ke inti, dalam bahasa Indonesia.
+    6. Tulis sebagai teks biasa. Jangan pakai format markdown seperti **tebal**, *miring*, atau # judul.
     """
+
+    is_kasir = req.role == "kasir"
+    system_instruction = instruksi_kasir if is_kasir else instruksi_pembeli
+
+    if is_kasir:
+        data_penjualan = (
+            json.dumps(req.sales_summary, ensure_ascii=False)
+            if req.sales_summary else "Belum ada data transaksi."
+        )
+        konteks_penjualan = f"Data Ringkasan Penjualan Hari Ini:\n    {data_penjualan}"
+    else:
+        populer = ", ".join(req.popular_menus) if req.popular_menus else "Belum ada data."
+        konteks_penjualan = (
+            f"Daftar Menu Populer (nama saja, JANGAN sebutkan angka penjualan apa pun):\n    {populer}"
+        )
 
     konteks_data = f"""
     Katalog & Harga Resmi Mie Ayam Paddock (dalam Rupiah):
     {json.dumps(KATALOG_HARGA, ensure_ascii=False)}
 
-    Data Ringkasan Penjualan Saat Ini:
-    {json.dumps(req.sales_summary, ensure_ascii=False) if req.sales_summary else "Belum ada data transaksi."}
+    {konteks_penjualan}
 
     Pertanyaan Pengguna: {req.message}
     """

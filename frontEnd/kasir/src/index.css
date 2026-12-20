@@ -4,6 +4,9 @@
 
 body { @apply bg-cream text-ink font-sans; }
 
+/* Edge punya ikon mata sendiri, sedangkan halaman login sudah punya tombol Lihat. */
+input::-ms-reveal { display: none; }
+
 @layer components {
   .card { @apply rounded-2xl border border-line bg-white p-4; }
   .chip { @apply inline-flex shrink-0 items-center rounded-lg px-2.5 py-1 text-xs font-semibold; }

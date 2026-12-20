@@ -1,13 +1,13 @@
 import { db } from '../db.js'
 import { HttpError } from '../errors.js'
 
-const wibDate = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Asia/Jakarta',
+const witaDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Makassar',
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
 })
-export const todayWib = () => wibDate.format(new Date())
+export const todayWita = () => witaDate.format(new Date())
 
 function groupBy(rows, key) {
   const groups = new Map()
@@ -85,7 +85,7 @@ export async function createOrder({ customerName, orderType, qtyByMenu }) {
     const items = await buildItems(qtyByMenu, trx)
 
     // Satu perintah atomik, sehingga dua pesanan bersamaan tidak mendapat nomor yang sama.
-    const orderDate = todayWib()
+    const orderDate = todayWita()
     const [counter] = await trx('queue_counters')
       .insert({ order_date: orderDate, last_number: 1 })
       .onConflict('order_date')

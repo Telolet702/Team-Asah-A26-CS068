@@ -3,6 +3,8 @@ import { after, before, test } from 'node:test'
 
 // Selalu memakai database terpisah, tidak pernah DATABASE_URL milik aplikasi.
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || 'sqlite:///:memory:'
+// Mencegah src/app.js menyalakan server sendiri; test memakai port acak.
+process.env.VERCEL = '1'
 const { db, setupDatabase } = await import('../src/db.js')
 const { app } = await import('../src/app.js')
 const { saveCashier } = await import('../src/services/auth.js')
@@ -237,6 +239,48 @@ test('login: tebakan password dibatasi', async () => {
   assert.equal(results.filter((r) => r.status === 429).length, 2)
 })
 
+test('daftar akun: akun baru langsung masuk, username terpakai tidak bisa ditimpa', async () => {
+  const account = { username: ' Kasir.Baru ', name: ' Baru ', password: 'password-baru' }
+  const { status, body } = await api('POST', '/auth/register', account, null)
+  assert.equal(status, 201)
+  assert.deepEqual(body.cashier, { username: 'kasir.baru', name: 'Baru' })
+  assert.equal((await api('GET', '/orders', undefined, body.token)).status, 200)
+
+  const taken = await api('POST', '/auth/register', { ...account, password: 'mengambil-alih' }, null)
+  assert.equal(taken.status, 409)
+  const signIn = { username: 'kasir.baru', password: 'password-baru' }
+  assert.equal((await api('POST', '/auth/login', signIn, null)).status, 200)
+
+  const invalid = [
+    {},
+    { ...account, name: 5 },
+    { ...account, username: 'a b' },
+    { ...account, username: 'lain', name: 'x'.repeat(41) },
+    { ...account, username: 'lain', password: 'pendek' },
+  ]
+  for (const body of invalid) {
+    assert.equal((await api('POST', '/auth/register', body, null)).status, 400, JSON.stringify(body))
+  }
+})
+
+test('ganti password: wajib password lama, sesi lama ikut keluar', async () => {
+  const account = { username: 'kasir-tiga', password: 'password-lama' }
+  await saveCashier({ ...account, name: 'Tiga' })
+  const old = (await api('POST', '/auth/login', account, null)).body.token
+  const change = (body) => api('POST', '/auth/password', body, null)
+  const next = { username: account.username, old_password: account.password, new_password: 'password-baru' }
+
+  assert.equal((await change({ username: account.username })).status, 400)
+  assert.equal((await change({ ...next, old_password: 'tebakan-salah' })).status, 401)
+  assert.equal((await change({ ...next, new_password: 'pendek' })).status, 400)
+  assert.equal((await api('GET', '/orders', undefined, old)).status, 200)
+
+  assert.equal((await change({ ...next, username: ' KASIR-tiga ' })).status, 204)
+  assert.equal((await api('GET', '/orders', undefined, old)).status, 401)
+  assert.equal((await api('POST', '/auth/login', account, null)).status, 401)
+  assert.equal((await api('POST', '/auth/login', { ...account, password: 'password-baru' }, null)).status, 200)
+})
+
 test('akses: customer tanpa login bisa memesan, tetapi tidak bisa memakai fitur kasir', async () => {
   const created = await api('POST', '/orders', { customer_name: 'Ani', items: [item(1, 1)] }, null)
   assert.equal(created.status, 201)
@@ -288,6 +332,28 @@ test('laporan: hanya pesanan lunas dalam rentang, hari kosong bernilai 0', async
     { menu_id: 10, name: 'Es Teh', qty: 5, revenue: 25000 },
     { menu_id: 1, name: 'Mie Ayam', qty: 3, revenue: 54000 },
   ])
+})
+
+test('laporan: satu hari memuat pendapatan per jam (WITA), rentang panjang tidak', async () => {
+  const orderAt = async (createdAt, method, ...items) => {
+    const { id } = await newOrder(...items)
+    if (method) await api('POST', `/orders/${id}/payments`, { method })
+    await db('orders').where({ id }).update({ order_date: '2025-04-01', created_at: createdAt })
+  }
+  await orderAt('2025-04-01T03:15:00.000Z', 'cash', item(1, 1)) // 11.15 WITA, 18000
+  await orderAt('2025-04-01T03:50:00.000Z', 'qris', item(10, 2)) // 11.50 WITA, 10000
+  await orderAt('2025-03-31T23:05:00.000Z', 'cash', item(10, 1)) // 07.05 WITA, 5000
+  await orderAt('2025-04-01T05:00:00.000Z', null, item(1, 3)) // belum lunas
+
+  const { body } = await api('GET', '/reports/sales?from=2025-04-01&to=2025-04-01')
+  assert.equal(body.hourly.length, 24)
+  assert.deepEqual(body.hourly[7], { hour: 7, revenue: 5000, transactions: 1 })
+  assert.deepEqual(body.hourly[11], { hour: 11, revenue: 28000, transactions: 2 })
+  assert.deepEqual(body.hourly[13], { hour: 13, revenue: 0, transactions: 0 })
+  assert.equal(body.hourly.reduce((sum, h) => sum + h.revenue, 0), body.revenue)
+
+  const range = await api('GET', '/reports/sales?from=2025-04-01&to=2025-04-02')
+  assert.equal(range.body.hourly, undefined)
 })
 
 test('laporan: wajib login dan rentang divalidasi', async () => {

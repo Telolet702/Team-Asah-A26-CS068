@@ -77,8 +77,9 @@ export default function App() {
   let content
 
   if (page === 'cart') {
-    content = <CartPage lines={lines} total={total} name={name} setName={setName} nameError={nameError} onBack={() => setPage('menu')}
-      onSetQty={(id, qty) => dispatch({ type: 'setQty', id, qty })} onRemove={(id) => dispatch({ type: 'remove', id })} onNext={goPay} />
+    content = <CartPage lines={lines} total={total} menu={menu} name={name} setName={setName} nameError={nameError} onBack={() => setPage('menu')}
+      onSetQty={(id, qty) => dispatch({ type: 'setQty', id, qty })} onRemove={(id) => dispatch({ type: 'remove', id })}
+      onAdd={(id) => dispatch({ type: 'add', id })} onNext={goPay} />
   } else if (page === 'pay') {
     content = <PaymentPage lines={lines} total={total} orderType={orderType} method={method} setMethod={setMethod} onBack={() => setPage('cart')} onConfirm={submit} submitting={submitting} />
   } else if (page === 'order' && order) {

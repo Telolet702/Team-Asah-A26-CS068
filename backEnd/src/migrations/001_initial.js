@@ -1,5 +1,5 @@
 // Semua nominal disimpan sebagai bilangan bulat rupiah.
-// Waktu disimpan sebagai teks ISO UTC, order_date sebagai tanggal WIB (YYYY-MM-DD).
+// Waktu disimpan sebagai teks ISO UTC, order_date sebagai tanggal WITA (YYYY-MM-DD).
 export async function up(knex) {
   await knex.schema.createTable('menus', (t) => {
     t.integer('id').primary()

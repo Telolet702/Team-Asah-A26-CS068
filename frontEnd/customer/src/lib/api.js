@@ -53,3 +53,10 @@ export async function sendChat(message) {
     throw new Error('Asisten belum tersedia. Coba lagi nanti.')
   }
 }
+
+// POST /ai/recommend -> { status, bundle_name, recommendations: [{ menu, skor }], pitch }
+// Backend meneruskan ke layanan AI; jangan panggil layanan itu langsung dari browser.
+export async function getRecommendations(items) {
+  const { data } = await http.post('/ai/recommend', { items, top_k: 4 })
+  return data
+}

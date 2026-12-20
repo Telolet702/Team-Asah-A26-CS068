@@ -1,52 +1,96 @@
-# Back-End Kasir Mie Ayam Paddock Blatuk
+# Back-End — API Transaksi Mie Ayam Paddock
 
-REST API untuk menu, pesanan, dan pembayaran. Express 5, Knex, SQLite (lokal) atau PostgreSQL (online).
+Dokumentasi *learning path* Full-Stack bagian server. Untuk gambaran proyek dan arsitektur keseluruhan, lihat [README utama](../README.md).
+
+REST API untuk katalog menu, pesanan, pembayaran, laporan penjualan, dan penerusan permintaan ke layanan AI. Express 5, Knex, PostgreSQL.
+
+## Isi folder
+
+| Berkas | Keterangan |
+| --- | --- |
+| `src/app.js` | Titik masuk tunggal: middleware, pendaftaran router, penanganan galat |
+| `src/db.js` | Koneksi Knex dan fungsi penyiapan basis data |
+| `src/auth.js` | Middleware `requireCashier` dan pembaca token |
+| `src/validation.js` | Validasi dan normalisasi masukan |
+| `src/errors.js` | Kelas `HttpError` |
+| `src/routes/` | `auth`, `menus`, `orders`, `reports`, `ai` |
+| `src/services/` | Logika transaksi, pembayaran, laporan, autentikasi |
+| `src/migrations/` | Tiga migrasi Knex |
+| `src/data/menus.js` | Katalog menu yang disinkronkan saat migrasi |
+| `scripts/migrate.js` | Menjalankan migrasi dan menyinkronkan menu |
+| `scripts/kasir.js` | Membuat akun kasir atau mengganti passwordnya |
+| `test/api.test.js` | 19 pengujian otomatis |
 
 ## Menjalankan
 
-Perlu Node.js 22 atau lebih baru.
-
-```
+```bash
 npm install
+npm run migrate      # cukup sekali, membuat tabel dan mengisi data menu
+npm run kasir        # membuat akun kasir pertama
 npm run dev
 ```
 
-Server berjalan di `http://localhost:3000/api/v1`. Tabel dan 24 menu dibuat otomatis saat server pertama kali dijalankan.
-
-## Akun kasir
-
-Halaman kasir memerlukan login, customer tidak. Belum ada akun bawaan, jadi buat dulu:
+`.env` berada di **akar repositori**, bukan di folder ini:
 
 ```
-npm run kasir
+DATABASE_URL=postgresql://user:password@host/nama_db
+AI_SERVICE_URL=http://127.0.0.1:8080
+PORT=3000
 ```
 
-Isi username, nama, dan password. Jalankan lagi dengan username yang sama untuk mengganti password. Akun tersimpan di database yang ditunjuk `DATABASE_URL`, sehingga setiap anggota tim perlu membuat akun di komputernya sendiri.
+Verifikasi: `http://localhost:3000/api/v1/menus` menampilkan daftar menu.
 
-## Konfigurasi
+### Catatan basis data
 
-Konfigurasi dibaca dari `.env` di root repositori. Tanpa `.env`, server memakai nilai bawaan berikut.
+Hanya PostgreSQL yang dipakai, baik di komputer sendiri maupun *online*. SQLite tidak lagi digunakan karena berkasnya tidak bertahan di lingkungan *serverless*. `better-sqlite3` tetap terdaftar sebagai `optionalDependencies` agar `npm install` tidak gagal di komputer tanpa kompilator C++.
 
-| Variabel | Bawaan | Keterangan |
-| --- | --- | --- |
-| `PORT` | `3000` | Harus sama dengan port di `VITE_API_URL` milik front-end |
-| `DATABASE_URL` | `sqlite:///kasir_paddock.db` | Untuk online: `postgresql://user:password@host/nama_db` |
+Migrasi **tidak** berjalan otomatis saat server menyala. Jalankan `npm run migrate` secara manual setelah ada migrasi baru.
+
+## Endpoint
+
+Seluruh endpoint berawalan `/api/v1`. Kontrak lengkap beserta format balasan ada di [`docs/kontrak-api-backend.md`](../docs/kontrak-api-backend.md).
+
+| Method | Path | Akses | Keterangan |
+| --- | --- | --- | --- |
+| `GET` | `/health` | publik | Status layanan |
+| `POST` | `/auth/register` | publik | Daftar akun kasir, langsung masuk |
+| `POST` | `/auth/login` | publik | Masuk, mengembalikan token |
+| `POST` | `/auth/password` | publik | Ganti password, memerlukan password lama |
+| `POST` | `/auth/logout` | kasir | Mengakhiri sesi |
+| `GET` | `/menus` | publik | Katalog menu |
+| `GET` | `/orders?status=pending` | publik | Antrean, rincian disembunyikan bila tanpa token |
+| `GET` | `/orders?status=paid&date=` | kasir | Riwayat transaksi lunas |
+| `POST` | `/orders` | publik | Membuat pesanan baru |
+| `GET` | `/orders/:id` | publik | Satu pesanan |
+| `PATCH` | `/orders/:id` | kasir | Mengubah isi pesanan atau tipe pesanan |
+| `POST` | `/orders/:id/payments` | kasir | Mencatat pembayaran |
+| `GET` | `/reports/sales?from=&to=` | kasir | Laporan penjualan |
+| `POST` | `/ai/chat` | publik | Diteruskan ke layanan AI, peran ditentukan token |
+| `POST` | `/ai/recommend` | publik | Diteruskan ke layanan AI |
+
+### Autentikasi
+
+Token dikirim pada header `Authorization: Bearer <token>`, disimpan di tabel sesi beserta waktu kedaluwarsa. Middleware `requireCashier` menolak permintaan tanpa token yang sah dengan kode `401`.
+
+Dua endpoint memperlakukan token secara khusus:
+
+- `GET /orders?status=pending` tetap dapat diakses tanpa token, tetapi balasannya hanya memuat `id`, `queue_number`, dan `status`. Rincian pesanan dan harga hanya muncul bila token kasir disertakan.
+- `POST /ai/chat` menentukan peran berdasarkan ada tidaknya token kasir yang sah. Nilai `role` yang dikirim klien **diabaikan**, sehingga pelanggan tidak dapat menyamar untuk memperoleh data penjualan.
+
+### Penanganan galat
+
+Seluruh galat dikembalikan dalam bentuk `{ "message": "..." }`. Kegagalan menghubungi layanan AI dibalas `503`, balasan yang tidak dikenali dibalas `502`, dan masukan yang tidak sah dibalas `400`.
 
 ## Pengujian
 
+```bash
+TEST_DATABASE_URL=postgresql://user:pass@host/nama_db_test npm test
 ```
-npm test
-```
 
-Pengujian memakai SQLite di memori, sehingga data aplikasi tidak tersentuh. Untuk menguji dengan PostgreSQL, isi `TEST_DATABASE_URL` dengan database kosong khusus pengujian.
+Gunakan basis data terpisah yang kosong. Rincian ada di [`docs/pengujian.md`](../docs/pengujian.md).
 
-## Struktur
+## Deployment
 
-- `src/routes/`: alamat API dan pemeriksaan input
-- `src/auth.js`: penjaga endpoint khusus kasir
-- `src/services/`: logika pesanan, pembayaran, login, dan laporan penjualan
-- `scripts/kasir.js`: membuat akun kasir
-- `src/data/menus.js`: daftar menu dan harga. Ubah harga di sini, lalu jalankan ulang server
-- `src/migrations/`: struktur tabel. Setelah dipakai tim, jangan ubah file lama; tambahkan file baru (`002_...js`)
+Di-*deploy* ke Vercel dengan **Root Directory** `backEnd`. Vercel mengenali Express dari `src/app.js` yang mengekspor `app` sebagai *default export*. `app.listen()` hanya dipanggil saat variabel `VERCEL` tidak tersedia, yaitu ketika dijalankan di komputer sendiri.
 
-Kontrak API lengkap: [docs/kontrak-api-backend.md](../docs/kontrak-api-backend.md)
+Variabel lingkungan yang diperlukan: `DATABASE_URL` dan `AI_SERVICE_URL`.
