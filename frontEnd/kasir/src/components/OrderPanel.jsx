@@ -4,7 +4,7 @@ import EditStep from './EditStep'
 import PayStep from './PayStep'
 
 // Alur satu pesanan: periksa isi -> bayar -> selesai.
-export default function OrderPanel({ initialOrder, images, hasNext, onChange, onNext, onClose }) {
+export default function OrderPanel({ initialOrder, images, menus, hasNext, onChange, onNext, onClose }) {
   const [order, setOrder] = useState(initialOrder)
   const [step, setStep] = useState('edit')
   const [busy, setBusy] = useState(false)
@@ -38,7 +38,7 @@ export default function OrderPanel({ initialOrder, images, hasNext, onChange, on
       {error}
     </p>
   )
-  const shared = { order, images, busy, run, goTo, alert, onClose }
+  const shared = { order, images, menus, busy, run, goTo, alert, onClose }
 
   if (step === 'edit') return <EditStep {...shared} />
   if (step === 'pay') return <PayStep {...shared} />

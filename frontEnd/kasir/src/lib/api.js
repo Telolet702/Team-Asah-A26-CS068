@@ -41,3 +41,6 @@ export const getHistory = (date) => request('get', '/orders', undefined, { statu
 export const getSalesReport = (from, to) => request('get', '/reports/sales', undefined, { from, to })
 export const updateOrder = (id, changes) => request('patch', `/orders/${id}`, changes)
 export const payOrder = (id, payment) => request('post', `/orders/${id}/payments`, payment)
+
+// Peran (kasir/pembeli) ditentukan backend dari token, bukan dari sini.
+export const sendChat = async (message) => (await request('post', '/ai/chat', { message })).reply

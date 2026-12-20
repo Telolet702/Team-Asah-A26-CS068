@@ -3,6 +3,7 @@ import { getMenus, logout } from './lib/api'
 import { useSession } from './lib/session'
 import { useQueue } from './lib/useQueue'
 import { useWide } from './lib/useWide'
+import ChatWidget from './components/ChatWidget'
 import DashboardPage from './components/DashboardPage'
 import HistoryPage from './components/HistoryPage'
 import Icon from './components/Icon'
@@ -22,6 +23,7 @@ export default function App() {
 function Kasir({ cashier }) {
   const [view, setView] = useState('queue')
   const [images, setImages] = useState({}) // { [menuId]: lokasi gambar }
+  const [menus, setMenus] = useState([]) // daftar menu lengkap, untuk menambah item ke pesanan
   const [selected, setSelected] = useState(null)
   const { queue, error, refresh, remove } = useQueue()
   const wide = useWide()
@@ -31,7 +33,10 @@ function Kasir({ cashier }) {
     if (!connected) return
     // Tanpa gambar kasir tetap bisa bekerja, jadi kegagalan di sini tidak perlu ditampilkan.
     getMenus()
-      .then((menus) => setImages(Object.fromEntries(menus.map((m) => [m.id, m.image]))))
+      .then((daftar) => {
+        setMenus(daftar)
+        setImages(Object.fromEntries(daftar.map((m) => [m.id, m.image])))
+      })
       .catch(() => {})
   }, [connected])
 
@@ -76,6 +81,7 @@ function Kasir({ cashier }) {
               key={selected.id}
               initialOrder={selected}
               images={images}
+              menus={menus}
               hasNext={next !== null}
               onChange={handleChange}
               onNext={() => setSelected(next)}
@@ -99,6 +105,8 @@ function Kasir({ cashier }) {
           idle="text-muted"
         />
       )}
+
+      <ChatWidget />
     </div>
   )
 }
