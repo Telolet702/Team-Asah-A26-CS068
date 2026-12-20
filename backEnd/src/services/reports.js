@@ -11,7 +11,7 @@ export function datesBetween(from, to) {
   return dates
 }
 
-// Ringkasan pesanan lunas, dikelompokkan menurut tanggal pesanan (WIB) seperti halaman riwayat.
+// Ringkasan pesanan lunas, dikelompokkan menurut tanggal pesanan (WITA) seperti halaman riwayat.
 // PostgreSQL mengembalikan hasil sum dan count sebagai teks, sehingga perlu Number().
 export async function salesReport({ from, to }) {
   const paidOrders = () => db('orders').where({ status: 'paid' }).whereBetween('order_date', [from, to])

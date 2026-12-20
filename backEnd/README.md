@@ -15,13 +15,9 @@ Server berjalan di `http://localhost:3000/api/v1`. Tabel dan 24 menu dibuat otom
 
 ## Akun kasir
 
-Halaman kasir memerlukan login, customer tidak. Belum ada akun bawaan, jadi buat dulu:
+Halaman kasir memerlukan login, customer tidak. Belum ada akun bawaan. Buat akun dari halaman login kasir (**Belum punya akun? Daftar**), dan ganti password di sana juga (**Ganti password**, wajib password lama).
 
-```
-npm run kasir
-```
-
-Isi username, nama, dan password. Jalankan lagi dengan username yang sama untuk mengganti password. Akun tersimpan di database yang ditunjuk `DATABASE_URL`, sehingga setiap anggota tim perlu membuat akun di komputernya sendiri.
+Lupa password? Jalankan `npm run kasir`, lalu isi username yang sama dengan password baru. Akun tersimpan di database yang ditunjuk `DATABASE_URL`, sehingga setiap anggota tim perlu membuat akun di komputernya sendiri.
 
 ## Konfigurasi
 
@@ -45,7 +41,7 @@ Pengujian memakai SQLite di memori, sehingga data aplikasi tidak tersentuh. Untu
 - `src/routes/`: alamat API dan pemeriksaan input
 - `src/auth.js`: penjaga endpoint khusus kasir
 - `src/services/`: logika pesanan, pembayaran, login, dan laporan penjualan
-- `scripts/kasir.js`: membuat akun kasir
+- `scripts/kasir.js`: membuat akun kasir atau mengatur ulang password yang terlupa
 - `src/data/menus.js`: daftar menu dan harga. Ubah harga di sini, lalu jalankan ulang server
 - `src/migrations/`: struktur tabel. Setelah dipakai tim, jangan ubah file lama; tambahkan file baru (`002_...js`)
 
