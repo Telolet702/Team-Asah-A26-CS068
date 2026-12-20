@@ -1,7 +1,8 @@
+import Recommendations from './Recommendations'
 import SubHeader from './SubHeader'
 import { rupiah } from '../lib/format'
 
-export default function CartPage({ lines, total, name, setName, nameError, onBack, onSetQty, onRemove, onNext }) {
+export default function CartPage({ lines, total, menu, name, setName, nameError, onBack, onSetQty, onRemove, onAdd, onNext }) {
   const empty = lines.length === 0
   return (
     <div className="mx-auto min-h-dvh max-w-xl bg-cream pb-28">
@@ -26,6 +27,8 @@ export default function CartPage({ lines, total, name, setName, nameError, onBac
           ))}
         </ul>
       )}
+      {!empty && <Recommendations lines={lines} menu={menu} onAdd={onAdd} />}
+
       <div className="mx-4 mt-4 rounded-2xl bg-white p-4">
         <label htmlFor="nama" className="text-sm font-semibold">Nama pemesan</label>
         <input id="nama" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Contoh: Budi / Meja 4"

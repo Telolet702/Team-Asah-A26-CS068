@@ -3,6 +3,8 @@ import { after, before, test } from 'node:test'
 
 // Selalu memakai database terpisah, tidak pernah DATABASE_URL milik aplikasi.
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || 'sqlite:///:memory:'
+// Mencegah src/app.js menyalakan server sendiri; test memakai port acak.
+process.env.VERCEL = '1'
 const { db, setupDatabase } = await import('../src/db.js')
 const { app } = await import('../src/app.js')
 const { saveCashier } = await import('../src/services/auth.js')
