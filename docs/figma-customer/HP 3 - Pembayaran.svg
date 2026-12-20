@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" fill="none"><g id="HP 3 - Pembayaran"><rect width="390" height="844" fill="#fcf5ec"/>
+<rect x="0" y="0" width="390" height="64" rx="0" fill="#fcf5ec"/>
+<rect x="0" y="63" width="390" height="1" rx="0" fill="#ecd9c4"/>
+<circle cx="36" cy="32" r="20" fill="#f7e4df"/>
+<text x="36" y="37" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#601819" text-anchor="middle">←</text>
+<text x="195.0" y="37" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#2b1a18" text-anchor="middle">Pembayaran</text>
+<text x="16" y="100" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#601819" text-anchor="start">LANGKAH 02 / 02</text>
+<text x="16" y="130" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#2b1a18" text-anchor="start">Pilih cara bayar</text>
+<text x="16" y="152" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#6b5a55" text-anchor="start">Cek total dan metode untuk pesananmu.</text>
+<rect x="16" y="168" width="358" height="140" rx="16" fill="#601819"/>
+<text x="36" y="198" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="white" text-anchor="start">Total pembayaran</text>
+<rect x="294" y="184" width="60" height="22" rx="11" fill="#fde68a"/>
+<text x="324" y="199" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#601819" text-anchor="middle">3 item</text>
+<text x="36" y="244" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30" font-weight="800" fill="white" text-anchor="start">Rp 28.000</text>
+<text x="36" y="272" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#e8d3d3" text-anchor="start">2× Mie Ayam · 1× Es Teh</text>
+<text x="36" y="292" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#fde68a" text-anchor="start">Makan di tempat</text>
+<text x="16" y="340" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#2b1a18" text-anchor="start">Metode pembayaran</text>
+<rect x="16" y="354" width="358" height="68" rx="16" fill="#f7e4df" stroke="#601819"/>
+<circle cx="52" cy="388" r="20" fill="#fcf5ec"/>
+<text x="52" y="393" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#2b1a18" text-anchor="middle">▣</text>
+<text x="84" y="384" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#2b1a18" text-anchor="start">QRIS</text>
+<text x="84" y="402" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#6b5a55" text-anchor="start">Bayar dengan dompet digital atau m-banking</text>
+<circle cx="346" cy="388" r="9" fill="#601819" stroke="#601819" stroke-width="2"/>
+<rect x="16" y="430" width="358" height="68" rx="16" fill="white" stroke="#ecd9c4"/>
+<circle cx="52" cy="464" r="20" fill="#fcf5ec"/>
+<text x="52" y="469" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#2b1a18" text-anchor="middle">💵</text>
+<text x="84" y="460" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#2b1a18" text-anchor="start">Bayar di kasir</text>
+<text x="84" y="478" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#6b5a55" text-anchor="start">Bayar saat mengambil pesanan</text>
+<circle cx="346" cy="464" r="9" fill="white" stroke="#a3a3a3" stroke-width="2"/>
+<rect x="16" y="518" width="358" height="56" rx="16" fill="white" stroke="#ecd9c4"/>
+<text x="32" y="542" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#6b5a55" text-anchor="start">ⓘ Kamu makan dulu, bayar belakangan.</text>
+<text x="32" y="560" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#6b5a55" text-anchor="start">Kasir akan menandai pesananmu lunas.</text>
+<rect x="16" y="764" width="358" height="52" rx="12" fill="#601819"/>
+<text x="195.0" y="795.0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="white" text-anchor="middle">→ Kirim pesanan Rp 28.000</text>
+<text x="195.0" y="836" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#6b5a55" text-anchor="middle">Saat dikirim tombol berubah menjadi "Mengirim..."</text>
+</g></svg>

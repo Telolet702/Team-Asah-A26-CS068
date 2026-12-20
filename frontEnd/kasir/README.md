@@ -30,7 +30,7 @@ Kasir masuk lebih dulu. Sesi berlaku 12 jam, setelah itu halaman login muncul la
 - `src/components/Screen.jsx`: kerangka layar yang dipakai semua langkah (HP dan desktop)
 - `src/components/QueuePage.jsx`: daftar antrean di HP; `QueueStrip.jsx`: bar antrean di layar lebar
 - `src/components/HistoryPage.jsx`: riwayat per tanggal
-- `src/components/DashboardPage.jsx`: ringkasan penjualan per bulan atau 30 hari terakhir; `DailyChart.jsx`: grafik hariannya
+- `src/components/DashboardPage.jsx`: ringkasan penjualan harian (bisa pilih tanggal) atau per bulan; `DailyChart.jsx`: grafik harian untuk mode per bulan
 
 Gambar di `public/img` adalah salinan dari `frontEnd/customer/public/img`. Jika menu berubah, perbarui keduanya.
 

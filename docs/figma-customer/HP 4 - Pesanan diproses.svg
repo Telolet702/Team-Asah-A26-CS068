@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" fill="none"><g id="HP 4 - Pesanan diproses"><rect width="390" height="844" fill="#fcf5ec"/>
+<rect x="0" y="0" width="390" height="64" rx="0" fill="#fcf5ec"/>
+<rect x="0" y="63" width="390" height="1" rx="0" fill="#ecd9c4"/>
+<circle cx="36" cy="32" r="20" fill="#f7e4df"/>
+<text x="36" y="37" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#601819" text-anchor="middle">←</text>
+<text x="195.0" y="37" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#2b1a18" text-anchor="middle">Status pesanan</text>
+<rect x="16" y="80" width="358" height="176" rx="16" fill="#f7e4df"/>
+<circle cx="195.0" cy="128" r="28" fill="white"/>
+<text x="195.0" y="137" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#601819" text-anchor="middle">🍜</text>
+<text x="195.0" y="176" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#601819" text-anchor="middle">SEDANG DIPROSES</text>
+<text x="195.0" y="204" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#601819" text-anchor="middle">Pesananmu sedang disiapkan</text>
+<text x="195.0" y="228" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#601819" text-anchor="middle">Selamat menikmati! Bayar di kasir setelah makan.</text>
+<text x="195.0" y="246" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#601819" text-anchor="middle">Halaman berubah otomatis saat kasir menandai lunas.</text>
+<rect x="16" y="272" width="358" height="192" rx="16" fill="white" stroke="#ecd9c4"/>
+<text x="32" y="300" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#2b1a18" text-anchor="start">Detail pesanan</text>
+<text x="32" y="326" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b5a55" text-anchor="start">No. pesanan</text>
+<text x="358" y="326" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#2b1a18" text-anchor="end">#PAD-0012</text>
+<text x="32" y="348" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b5a55" text-anchor="start">Atas nama</text>
+<text x="358" y="348" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#2b1a18" text-anchor="end">Budi</text>
+<text x="32" y="370" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b5a55" text-anchor="start">Jenis pesanan</text>
+<text x="358" y="370" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#2b1a18" text-anchor="end">Makan di tempat</text>
+<text x="32" y="392" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b5a55" text-anchor="start">Waktu</text>
+<text x="358" y="392" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#2b1a18" text-anchor="end">20 Des 2026, 12.05</text>
+<text x="32" y="414" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b5a55" text-anchor="start">Metode</text>
+<text x="358" y="414" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#2b1a18" text-anchor="end">QRIS</text>
+<rect x="32" y="428" width="326" height="1" rx="0" fill="#ecd9c4"/>
+<text x="32" y="450" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b5a55" text-anchor="start">Total</text>
+<text x="358" y="450" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#601819" text-anchor="end">Rp 28.000</text>
+<rect x="16" y="480" width="358" height="92" rx="16" fill="white" stroke="#ecd9c4"/>
+<text x="32" y="508" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#2b1a18" text-anchor="start">Isi pesanan</text>
+<text x="32" y="532" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b5a55" text-anchor="start">2× Mie Ayam</text>
+<text x="358" y="532" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#2b1a18" text-anchor="end">Rp 24.000</text>
+<text x="32" y="554" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b5a55" text-anchor="start">1× Es Teh</text>
+<text x="358" y="554" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#2b1a18" text-anchor="end">Rp 4.000</text>
+<rect x="16" y="592" width="358" height="46" rx="12" fill="#601819"/>
+<text x="195.0" y="620.0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="white" text-anchor="middle">Lihat riwayat pembelian</text>
+<rect x="16" y="648" width="358" height="46" rx="12" fill="#f7e4df"/>
+<text x="195.0" y="676.0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#601819" text-anchor="middle">Kembali ke menu</text>
+</g></svg>

@@ -334,6 +334,28 @@ test('laporan: hanya pesanan lunas dalam rentang, hari kosong bernilai 0', async
   ])
 })
 
+test('laporan: satu hari memuat pendapatan per jam (WITA), rentang panjang tidak', async () => {
+  const orderAt = async (createdAt, method, ...items) => {
+    const { id } = await newOrder(...items)
+    if (method) await api('POST', `/orders/${id}/payments`, { method })
+    await db('orders').where({ id }).update({ order_date: '2025-04-01', created_at: createdAt })
+  }
+  await orderAt('2025-04-01T03:15:00.000Z', 'cash', item(1, 1)) // 11.15 WITA, 18000
+  await orderAt('2025-04-01T03:50:00.000Z', 'qris', item(10, 2)) // 11.50 WITA, 10000
+  await orderAt('2025-03-31T23:05:00.000Z', 'cash', item(10, 1)) // 07.05 WITA, 5000
+  await orderAt('2025-04-01T05:00:00.000Z', null, item(1, 3)) // belum lunas
+
+  const { body } = await api('GET', '/reports/sales?from=2025-04-01&to=2025-04-01')
+  assert.equal(body.hourly.length, 24)
+  assert.deepEqual(body.hourly[7], { hour: 7, revenue: 5000, transactions: 1 })
+  assert.deepEqual(body.hourly[11], { hour: 11, revenue: 28000, transactions: 2 })
+  assert.deepEqual(body.hourly[13], { hour: 13, revenue: 0, transactions: 0 })
+  assert.equal(body.hourly.reduce((sum, h) => sum + h.revenue, 0), body.revenue)
+
+  const range = await api('GET', '/reports/sales?from=2025-04-01&to=2025-04-02')
+  assert.equal(range.body.hourly, undefined)
+})
+
 test('laporan: wajib login dan rentang divalidasi', async () => {
   assert.equal((await api('GET', '/reports/sales?from=2025-02-01&to=2025-02-28', undefined, null)).status, 401)
   for (const query of ['', 'from=2025-02-01', 'from=2025-02-02&to=2025-02-01', 'from=2025-02-30&to=2025-03-01', 'from=2024-01-01&to=2025-01-01']) {
