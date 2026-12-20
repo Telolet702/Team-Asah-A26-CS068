@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { bearerToken, requireCashier } from '../auth.js'
 import { HttpError } from '../errors.js'
 import { changePassword, login, logout, registerCashier } from '../services/auth.js'
+import { requiredTextFields, validate } from '../validation.js'
 
 export const authRouter = Router()
 
@@ -24,9 +25,8 @@ function countAttempt(key) {
 
 // Mengambil isian teks dari body; semuanya wajib diisi.
 function readFields(body, fields, message) {
-  const values = fields.map((field) => body?.[field])
-  if (values.some((v) => typeof v !== 'string' || !v.trim())) throw new HttpError(400, message)
-  return values
+  validate(requiredTextFields(fields, message), body)
+  return fields.map((field) => body[field])
 }
 
 const guessKey = (req, username) => `${req.ip} ${username.trim().toLowerCase()}`

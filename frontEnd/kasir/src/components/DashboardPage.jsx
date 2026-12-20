@@ -1,23 +1,25 @@
+import { Radio, RadioGroup } from '@headlessui/react'
 import { useEffect, useState } from 'react'
 import { getSalesReport } from '../lib/api'
 import { hariIni, METHODS, rupiah, tanggal } from '../lib/format'
-import { last30Days, monthLabel, monthPeriod, shiftMonth } from '../lib/period'
+import { dayPeriod, monthLabel, monthPeriod, shiftDay, shiftMonth } from '../lib/period'
 import DailyChart from './DailyChart'
 import Icon from './Icon'
 import Thumb from './Thumb'
 
-const MODES = { month: 'Per bulan', last30: '30 hari terakhir' }
+const MODES = { day: 'Harian', month: 'Per bulan' }
 const TOP_MENUS = 5
 
 export default function DashboardPage({ images }) {
   const today = hariIni()
-  const [mode, setMode] = useState('month')
+  const [mode, setMode] = useState('day')
+  const [day, setDay] = useState(today)
   const [month, setMonth] = useState(today.slice(0, 7))
   const [result, setResult] = useState(null) // { report, days }
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  const { from, to, days } = mode === 'month' ? monthPeriod(month, today) : last30Days(today)
+  const { from, to, days } = mode === 'month' ? monthPeriod(month, today) : dayPeriod(day)
 
   useEffect(() => {
     let active = true
@@ -39,23 +41,22 @@ export default function DashboardPage({ images }) {
         <p className="mt-1 text-sm text-muted">Dihitung dari pesanan yang sudah lunas.</p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <div role="group" aria-label="Periode" className="flex gap-1 rounded-xl border border-line bg-white p-1">
+          <RadioGroup value={mode} onChange={setMode} aria-label="Periode" className="flex gap-1 rounded-xl border border-line bg-white p-1">
             {Object.entries(MODES).map(([key, label]) => (
-              <button
+              <Radio
                 key={key}
-                aria-pressed={mode === key}
-                onClick={() => setMode(key)}
-                className={`min-h-11 rounded-lg px-3 text-sm font-semibold ${mode === key ? 'bg-blush text-maroon-light' : 'text-muted'}`}
+                value={key}
+                className="grid min-h-11 cursor-pointer place-items-center rounded-lg px-3 text-sm font-semibold text-muted data-[checked]:bg-blush data-[checked]:text-maroon-light data-[focus]:outline data-[focus]:outline-2 data-[focus]:outline-maroon"
               >
                 {label}
-              </button>
+              </Radio>
             ))}
-          </div>
+          </RadioGroup>
           {mode === 'month' ? (
             <div className="flex items-center gap-1">
-              <MonthButton label="Bulan sebelumnya" icon="back" onClick={() => setMonth((m) => shiftMonth(m, -1))} />
+              <NavButton label="Bulan sebelumnya" icon="back" onClick={() => setMonth((m) => shiftMonth(m, -1))} />
               <p aria-live="polite" className="w-36 text-center text-sm font-semibold">{monthLabel(month)}</p>
-              <MonthButton
+              <NavButton
                 label="Bulan berikutnya"
                 icon="next"
                 disabled={month >= today.slice(0, 7)}
@@ -63,7 +64,28 @@ export default function DashboardPage({ images }) {
               />
             </div>
           ) : (
-            <p className="text-sm text-muted">{tanggal(from)} – {tanggal(to)}</p>
+            <div className="flex flex-wrap items-center gap-1">
+              <NavButton label="Hari sebelumnya" icon="back" onClick={() => setDay((d) => shiftDay(d, -1))} />
+              <input
+                type="date"
+                aria-label="Tanggal"
+                value={day}
+                max={today}
+                onChange={(e) => e.target.value && setDay(e.target.value > today ? today : e.target.value)}
+                className="field w-40"
+              />
+              <NavButton
+                label="Hari berikutnya"
+                icon="next"
+                disabled={day >= today}
+                onClick={() => setDay((d) => shiftDay(d, 1))}
+              />
+              {day !== today && (
+                <button onClick={() => setDay(today)} className="btn-outline ml-1">
+                  Hari ini
+                </button>
+              )}
+            </div>
           )}
         </div>
 
@@ -79,7 +101,7 @@ export default function DashboardPage({ images }) {
   )
 }
 
-function MonthButton({ label, icon, ...props }) {
+function NavButton({ label, icon, ...props }) {
   return (
     <button
       aria-label={label}
@@ -96,7 +118,11 @@ function Report({ report, days, images }) {
   const { revenue, transactions, daily, methods, menus } = report
 
   if (transactions === 0) {
-    return <p className="card mt-4 py-12 text-center text-sm text-muted">Belum ada penjualan pada periode ini.</p>
+    return (
+      <p className="card mt-4 py-12 text-center text-sm text-muted">
+        {days === 1 ? `Belum ada penjualan pada ${tanggal(report.from)}.` : 'Belum ada penjualan pada periode ini.'}
+      </p>
+    )
   }
 
   const stats = [
@@ -117,31 +143,34 @@ function Report({ report, days, images }) {
         ))}
       </dl>
 
-      <section className="card mt-3">
-        <h2 className="font-bold">Pendapatan per hari</h2>
-        <DailyChart daily={daily} days={days} />
-        <details className="mt-4 border-t border-line pt-3 text-sm">
-          <summary className="cursor-pointer font-semibold text-maroon-light">Lihat sebagai tabel</summary>
-          <table className="mt-3 w-full tabular-nums">
-            <thead className="text-xs text-muted">
-              <tr>
-                <th className="py-2 text-left font-medium">Tanggal</th>
-                <th className="py-2 text-right font-medium">Transaksi</th>
-                <th className="py-2 text-right font-medium">Pendapatan</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {daily.map((d) => (
-                <tr key={d.date}>
-                  <td className="py-2">{tanggal(d.date)}</td>
-                  <td className="py-2 text-right">{d.transactions}</td>
-                  <td className="py-2 text-right">{rupiah(d.revenue)}</td>
+      {/* Grafik per hari hanya berguna jika periodenya lebih dari satu hari. */}
+      {days > 1 && (
+        <section className="card mt-3">
+          <h2 className="font-bold">Pendapatan per hari</h2>
+          <DailyChart daily={daily} days={days} />
+          <details className="mt-4 border-t border-line pt-3 text-sm">
+            <summary className="cursor-pointer font-semibold text-maroon-light">Lihat sebagai tabel</summary>
+            <table className="mt-3 w-full tabular-nums">
+              <thead className="text-xs text-muted">
+                <tr>
+                  <th className="py-2 text-left font-medium">Tanggal</th>
+                  <th className="py-2 text-right font-medium">Transaksi</th>
+                  <th className="py-2 text-right font-medium">Pendapatan</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
-      </section>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {daily.map((d) => (
+                  <tr key={d.date}>
+                    <td className="py-2">{tanggal(d.date)}</td>
+                    <td className="py-2 text-right">{d.transactions}</td>
+                    <td className="py-2 text-right">{rupiah(d.revenue)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        </section>
+      )}
 
       <div className="mt-3 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className="card">

@@ -15,9 +15,10 @@ export function monthPeriod(month, today) {
   return { from: start, to: end < today ? end : today, days: Number(end.slice(8)) }
 }
 
-export function last30Days(today) {
-  return { from: toDate(Date.parse(today) - 29 * DAY_MS), to: today, days: 30 }
-}
+// shiftDay('2026-01-01', -1) -> '2025-12-31'
+export const shiftDay = (date, by) => toDate(Date.parse(date) + by * DAY_MS)
+
+export const dayPeriod = (date) => ({ from: date, to: date, days: 1 })
 
 export const monthLabel = (month) =>
   new Date(`${month}-01`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })

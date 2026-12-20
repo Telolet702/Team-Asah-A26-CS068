@@ -27,6 +27,10 @@ Aplikasi berbasis web ini dikembangkan sebagai solusi kasir digital (POS) sederh
 
 5. **Asisten Rekap & Rekomendasi Bundling (AI Engineer):** Layanan berbasis **Gemini API** untuk tanya jawab rekapitulasi penjualan bagi pemilik serta rekomendasi paket menu (*bundling*).
 
+## 📖 Panduan Pengguna
+
+Cara memakai aplikasi untuk pelanggan maupun kasir/pemilik ada di [`docs/panduan-pengguna.md`](docs/panduan-pengguna.md). Mockup layar ada di [`docs/figma-customer/`](docs/figma-customer/) (pelanggan) dan [`docs/figma-kasir/`](docs/figma-kasir/) (kasir).
+
 ## 📁 Struktur Folder Repositori
 
 Pembagian direktori disesuaikan dengan alur kerja masing-masing *learning path* agar kolaborasi berjalan paralel tanpa konflik kode:
