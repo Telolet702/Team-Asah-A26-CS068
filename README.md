@@ -12,10 +12,10 @@
 
 | Aplikasi | Untuk siapa | Alamat |
 | --- | --- | --- |
-| **Pemesanan Pelanggan** | Pembeli, dibuka lewat QR di meja | `https://<isi-url-pelanggan>.vercel.app` |
-| **Kasir** | Kasir & pemilik, perlu login | `https://<isi-url-kasir>.vercel.app` |
-| API Transaksi | Dipanggil aplikasi, bukan untuk dibuka langsung | `https://<isi-url-api>.vercel.app/api/v1` |
-| Layanan AI | Dipanggil API, bukan untuk dibuka langsung | `https://<isi-url-genai>.vercel.app` |
+| **Pemesanan Pelanggan** | Pembeli, dibuka lewat QR di meja | `https://paddock-pelanggan.vercel.app/` |
+| **Kasir** | Kasir & pemilik, perlu login | `https://paddock-kasir.vercel.app/` |
+| API Transaksi | Dipanggil aplikasi, bukan untuk dibuka langsung | `https://paddock-api-tau.vercel.app/api/v1` |
+| Layanan AI | Dipanggil API, bukan untuk dibuka langsung | `https://paddock-ai-kappa.vercel.app/health` |
 
 Akun demo kasir disediakan terpisah saat sesi penilaian. Aplikasi dapat dibuka dari ponsel maupun desktop.
 
@@ -236,8 +236,8 @@ Keterbatasan data dummy: pola yang muncul mencerminkan asumsi penyusunan dataset
 Butuh **Node.js v22+**, **Python 3.10+**, **Git**, akun **Neon** (PostgreSQL gratis), dan **API key Google Gemini**.
 
 ```bash
-git clone https://github.com/<pemilik>/<repo>.git
-cd <repo>
+git clone https://github.com/Telolet702/Team-Asah-A26-CS068.git
+cd Team-Asah-A26-CS068
 cp .env.example .env              # isi DATABASE_URL dari Neon
 cp genAi/.env.example genAi/.env  # isi GEMINI_API_KEY
 ```
